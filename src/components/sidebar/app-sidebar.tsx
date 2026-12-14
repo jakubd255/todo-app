@@ -1,4 +1,4 @@
-import { Sidebar, SidebarContent, SidebarHeader } from "./ui/sidebar";
+import { Sidebar, SidebarContent, SidebarHeader } from "../ui/sidebar";
 import SidebarUserMenu from "./sidebar-user-menu";
 
 export default function AppSidebar() {

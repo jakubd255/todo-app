@@ -1,10 +1,10 @@
 "use client";
 
 import { ChevronsUpDown, LogOut, Settings, ShieldAlert } from "lucide-react";
-import UserAvatar from "./kit/user-avatar";
-import { useSession } from "./providers/session-provider";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "./ui/sidebar";
+import UserAvatar from "../kit/user-avatar";
+import { useSession } from "../providers/session-provider";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
 import Link from "next/link";
 import logOutAction from "@/actions/auth/log-out";
 import { hasPermission } from "@/lib/auth/permissions";

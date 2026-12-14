@@ -13,6 +13,13 @@ export type Workspace = typeof workspaces.$inferSelect;
 export type WorkspaceCreate = Omit<typeof workspaces.$inferInsert, "id">;
 export type WorkspaceUpdate = Partial<Omit<WorkspaceCreate, "id" | "createdAt">>;
 
+export interface WorkspaceExtended {
+  id: string;
+  name: string;
+  isPersonal: boolean;
+  role: "OWNER" | "MEMBER";
+}
+
 export const workspacesRelations = relations(workspaces, ({many}) => ({
     members: many(workspaceMembers),
 }));

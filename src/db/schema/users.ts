@@ -5,6 +5,7 @@ import { sessions } from "./sessions";
 import { tokens } from "./tokens";
 import { accounts } from "./accounts";
 import { auditLogs } from "./audit-logs";
+import { workspaceMembers } from "./workspace-members";
 
 export const users = pgTable("users", {
     id: text().primaryKey().notNull(),
@@ -44,5 +45,6 @@ export const usersRelations = relations(users, ({many}) => ({
     sessions: many(sessions),
     tokens: many(tokens),
     accounts: many(accounts),
-    auditLogs: many(auditLogs)
+    auditLogs: many(auditLogs),
+    workspaceMembers: many(workspaceMembers) 
 }));

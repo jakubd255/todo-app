@@ -34,7 +34,7 @@ export default function SidebarUserMenu() {
                     <DropdownMenuContent
                         className="min-w-56 rounded-lg"
                         side={isMobile ? "bottom" : "right"}
-                        align="end"
+                        align="start"
                         sideOffset={4}
                     >
                         <DropdownMenuLabel className="text-muted-foreground text-xs">

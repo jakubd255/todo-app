@@ -7,6 +7,7 @@ import { Label } from "../../ui/label";
 import PasswordInput from "./password-input";
 import SelectInput, { SelectInputProps } from "./select-input";
 import { Textarea } from "@/components/ui/textarea";
+import ColorSelect, { ColorSelectProps } from "./color-select";
 
 interface FieldProps {
     name: string;
@@ -119,6 +120,14 @@ export function SelectField({name, label, errors, description, ...select}: Base 
     return(
         <Field name={name} label={label} errors={errors} description={description}>
             <SelectInput name={name} {...select}/>
+        </Field>
+    );
+}
+
+export function ColorField({name, label, errors, description, ...select}: Base & Omit<ColorSelectProps, "name" | "id">) {
+    return(
+        <Field name={name} label={label} errors={errors} description={description}>
+            <ColorSelect name={name} {...select}/>
         </Field>
     );
 }

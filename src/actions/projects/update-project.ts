@@ -7,7 +7,7 @@ import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { parseFormData } from "@/lib/utils/form-data-parser";
 import { updateProjectSchema } from "@/lib/validation/project";
 
-export default async function name(_: unknown, data: FormData) {
+export default async function updateProjectAction(_: unknown, data: FormData) {
     const {user} = await requireAuth();
 
     const validationResult = parseFormData(updateProjectSchema, data);
@@ -24,5 +24,5 @@ export default async function name(_: unknown, data: FormData) {
 
     await updateProject(id, {name, color});
 
-    return actionSuccess().build();
+    return actionSuccess().data({project}).build();
 }

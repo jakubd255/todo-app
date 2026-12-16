@@ -25,6 +25,7 @@ export default function ProjectDropdownMenu({project}: {project: Project}) {
             onSelect: () => moveProjectDown(project.id),
             disabled: index === projects.length - 1
         },
+        {separator: true},
         {
             icon: SquarePen,
             label: "Edit project",

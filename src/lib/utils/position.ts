@@ -1,5 +1,10 @@
 import { generateKeyBetween } from "fractional-indexing";
 
+export interface Positioned {
+    id: string;
+    position: string;
+}
+
 export const isValidPosition = (key: string) => {
     try {
         generateKeyBetween(key, null);
@@ -7,5 +12,27 @@ export const isValidPosition = (key: string) => {
     } 
     catch {
         return false;
+    }
+}
+
+export const positionAtEnd = (items: Positioned[]) => {
+    return generateKeyBetween(items.at(-1)?.position ?? null, null);
+}
+
+export const moveItem = <T extends Positioned>(items: T[], id: string, toIndex: number) => {
+    const moving = items.find(i => i.id === id);
+    if(!moving) return null;
+
+    const others = items.filter(i => i.id !== id);
+
+    try {
+        const position = generateKeyBetween(others[toIndex - 1]?.position ?? null, others[toIndex]?.position ?? null);
+        return {
+            position,
+            items: [...others.slice(0, toIndex), {...moving, position}, ...others.slice(toIndex)]
+        };
+    } 
+    catch {
+        return null;
     }
 }

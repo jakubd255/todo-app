@@ -2,7 +2,7 @@
 
 import ActionDialog from "@/components/kit/action-dialog";
 import { useFormValues } from "@/lib/hooks/use-form-values";
-import { COLORS } from "../../kit/form/color-select";
+import { COLORS } from "@/components/kit/form/color-select";
 import { FieldGroup } from "@/components/kit/form/form";
 import { ColorField, TextField } from "@/components/kit/form/fields";
 import { useFormAction } from "@/lib/hooks/use-form-action";
@@ -11,18 +11,18 @@ import { useDialogControl } from "@/components/kit/dialog-launcher";
 import { useProjects } from "@/components/providers/projects-provider";
 import { Project } from "@/db/schema/projects";
 import updateProjectAction from "@/actions/projects/update-project";
-import { generateKeyBetween } from "fractional-indexing";
+import { positionAtEnd } from "@/lib/utils/position";
 
 export default function ProjectFormDialog({project}: {project?: Project}) {
     const {close} = useDialogControl();
-    const {projects, addProject, updateProject} = useProjects();
+    const {addProject, updateProject, projects} = useProjects();
 
     const {values, bind} = useFormValues({
         name: project?.name ?? "", 
         color: project?.color ?? COLORS[0].value
     });
 
-    const position = generateKeyBetween(projects.at(-1)?.position ?? null, null);
+    const position = positionAtEnd(projects);
 
     const [_, action, pending] = useFormAction(project ? updateProjectAction : addProjectAction, {onSuccess: (result) => {
         if(project) updateProject(project.id, values);

@@ -1,4 +1,4 @@
-import { doublePrecision, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { relations } from "drizzle-orm";
 import { workspaces } from "./workspaces";
@@ -8,7 +8,7 @@ export const projects = pgTable("projects", {
     workspaceId: text().notNull().references(() => workspaces.id, {onDelete: "cascade"}),
     name: text().notNull(),
     color: text().notNull(),
-    position: doublePrecision().notNull(),
+    position: text().notNull(),
     createdBy: text().references(() => users.id, {onDelete: "set null"}),
     createdAt: timestamp().notNull().defaultNow(),
 });

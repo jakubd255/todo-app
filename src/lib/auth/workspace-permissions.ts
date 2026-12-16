@@ -5,7 +5,8 @@ export const WORKSPACE_PERMISSIONS = [
     "project:update",
     "project:update:own",
     "project:delete",
-    "project:delete:own"
+    "project:delete:own",
+    "project:reorder"
 ] as const;
 
 export type WorkspaceRole = WorkspaceMember["role"];
@@ -15,7 +16,8 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, WorkspacePermissi
     MEMBER: [
         "project:create",
         "project:update:own",
-        "project:delete:own"
+        "project:delete:own",
+        "project:reorder"
     ],
     OWNER: [...WORKSPACE_PERMISSIONS]
 }

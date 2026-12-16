@@ -21,13 +21,13 @@ export default async function addProjectAction(_: unknown, data: FormData) {
         return actionFailure(validationResult.errors).build();
     }
 
-    const {name, color} = validationResult.data;
+    const {name, color, position} = validationResult.data;
 
     const project = await createProject({
         name, 
         color, 
         workspaceId: active.id, 
-        position: 0,
+        position: position,
         createdBy: user.id
     });
 

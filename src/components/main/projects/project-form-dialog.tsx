@@ -11,15 +11,18 @@ import { useDialogControl } from "@/components/kit/dialog-launcher";
 import { useProjects } from "@/components/providers/projects-provider";
 import { Project } from "@/db/schema/projects";
 import updateProjectAction from "@/actions/projects/update-project";
+import { generateKeyBetween } from "fractional-indexing";
 
 export default function ProjectFormDialog({project}: {project?: Project}) {
     const {close} = useDialogControl();
-    const {addProject, updateProject} = useProjects();
+    const {projects, addProject, updateProject} = useProjects();
 
     const {values, bind} = useFormValues({
         name: project?.name ?? "", 
         color: project?.color ?? COLORS[0].value
     });
+
+    const position = generateKeyBetween(projects.at(-1)?.position ?? null, null);
 
     const [_, action, pending] = useFormAction(project ? updateProjectAction : addProjectAction, {onSuccess: (result) => {
         if(project) updateProject(project.id, values);
@@ -37,7 +40,11 @@ export default function ProjectFormDialog({project}: {project?: Project}) {
             <FieldGroup>
                 <TextField label="Name" {...bind("name")}/>
                 <ColorField label="Color" {...bind("color")}/>
-                <input type="hidden" name="id" value={project?.id} hidden/>
+                {project ? (
+                    <input type="hidden" name="id" value={project.id} hidden/>
+                ) : (
+                    <input type="hidden" name="position" value={position} hidden/>
+                )}
             </FieldGroup>
         </ActionDialog>
     );

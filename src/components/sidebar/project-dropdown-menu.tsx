@@ -1,12 +1,30 @@
+"use client";
+
 import { Project } from "@/db/schema/projects";
-import ActionsMenu from "../kit/actions-menu";
-import { MoreHorizontal, SquarePen, Trash2 } from "lucide-react";
+import ActionsMenu, { MenuEntry } from "../kit/actions-menu";
+import { MoreHorizontal, MoveDown, MoveUp, SquarePen, Trash2 } from "lucide-react";
 import { SidebarMenuAction } from "../ui/sidebar";
 import ProjectFormDialog from "../main/projects/project-form-dialog";
 import DeleteProjectDialog from "../main/projects/delete-project-dialog";
+import { useProjects } from "../providers/projects-provider";
 
 export default function ProjectDropdownMenu({project}: {project: Project}) {
-    const entries = [
+    const {projects, moveProjectUp, moveProjectDown} = useProjects();
+    const index = projects.findIndex(p => p.id === project.id);
+
+    const entries: MenuEntry[] = [
+        {
+            icon: MoveUp,
+            label: "Move up",
+            onSelect: () => moveProjectUp(project.id),
+            disabled: index === 0
+        },
+        {
+            icon: MoveDown,
+            label: "Move down",
+            onSelect: () => moveProjectDown(project.id),
+            disabled: index === projects.length - 1
+        },
         {
             icon: SquarePen,
             label: "Edit project",

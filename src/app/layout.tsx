@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../styles/globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { APP_TITLE } from "@/lib/constants";
 import { Toaster } from "@/components/ui/sonner";
+import { TITLE_TEMPLATE, APP_TITLE } from "@/lib/utils/title";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -17,10 +17,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     title: {
-        template: `%s | ${APP_TITLE}`,
+        template: TITLE_TEMPLATE,
         default: APP_TITLE
     }
-};
+}
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
     return(

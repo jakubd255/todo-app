@@ -10,7 +10,7 @@ import SidebarProjectLink from "./sidebar-project-link";
 
 export default function AppSidebarProjects() {
     const [open, setOpen] = useState(false);
-    const {projects} = useProjects();
+    const {projects, moveProjectUp, moveProjectDown} = useProjects();
     
     return(
         <SidebarGroup>
@@ -22,8 +22,15 @@ export default function AppSidebarProjects() {
             </SidebarGroupAction>
             <SidebarGroupContent>
                 <SidebarMenu>
-                    {projects.map(project => (
-                        <SidebarProjectLink project={project} key={project.id}/>
+                    {projects.map((project, index) => (
+                        <SidebarProjectLink
+                            project={project}
+                            isFirst={index === 0}
+                            isLast={index === projects.length - 1}
+                            onMoveUp={moveProjectUp}
+                            onMoveDown={moveProjectDown}
+                            key={project.id}
+                        />
                     ))}
                 </SidebarMenu>
             </SidebarGroupContent>

@@ -6,24 +6,29 @@ import { MoreHorizontal, MoveDown, MoveUp, SquarePen, Trash2 } from "lucide-reac
 import { SidebarMenuAction } from "../ui/sidebar";
 import ProjectFormDialog from "../main/projects/project-form-dialog";
 import DeleteProjectDialog from "../main/projects/delete-project-dialog";
-import { useProjects } from "../providers/projects-provider";
+import { memo } from "react";
 
-export default function ProjectDropdownMenu({project}: {project: Project}) {
-    const {projects, moveProjectUp, moveProjectDown} = useProjects();
-    const index = projects.findIndex(p => p.id === project.id);
+export interface ProjectDropdownMenuProps {
+    project: Project;
+    isFirst: boolean;
+    isLast: boolean;
+    onMoveUp: (id: string) => void;
+    onMoveDown: (id: string) => void;
+}
 
+export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMoveUp, onMoveDown}: ProjectDropdownMenuProps) {
     const entries: MenuEntry[] = [
         {
             icon: MoveUp,
             label: "Move up",
-            onSelect: () => moveProjectUp(project.id),
-            disabled: index === 0
+            onSelect: () => onMoveUp(project.id),
+            disabled: isFirst
         },
         {
             icon: MoveDown,
             label: "Move down",
-            onSelect: () => moveProjectDown(project.id),
-            disabled: index === projects.length - 1
+            onSelect: () => onMoveDown(project.id),
+            disabled: isLast
         },
         {separator: true},
         {
@@ -50,4 +55,4 @@ export default function ProjectDropdownMenu({project}: {project: Project}) {
             bare
         />
     );
-}
+});

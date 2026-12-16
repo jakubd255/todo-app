@@ -3,7 +3,7 @@
 import moveProjectAction from "@/actions/projects/move-project";
 import { Project } from "@/db/schema/projects";
 import useOrderedList from "@/lib/hooks/use-ordered-list";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 interface ContextValueType {
     projects: Project[];
@@ -21,17 +21,19 @@ type ContextType = {
 const ProjectsContext = createContext<ContextType | undefined>(undefined);
 
 export const ProjectsProvider = ({children, value}: React.PropsWithChildren<{value: ContextValueType}>) => {
-    const list = useOrderedList(value.projects, moveProjectAction);
+    const {items, add, update, remove, moveUp, moveDown} = useOrderedList(value.projects, moveProjectAction);
+
+    const contextValue = useMemo(() => ({
+        projects: items,
+        addProject: add,
+        updateProject: update,
+        deleteProject: remove,
+        moveProjectUp: moveUp,
+        moveProjectDown: moveDown
+    }), [items, add, update, remove, moveUp, moveDown]);
     
     return(
-        <ProjectsContext.Provider value={{
-            projects: list.items,
-            addProject: list.add,
-            updateProject: list.update,
-            deleteProject: list.remove,
-            moveProjectUp: list.moveUp,
-            moveProjectDown: list.moveDown,
-        }}>
+        <ProjectsContext.Provider value={contextValue}>
             {children}
         </ProjectsContext.Provider>
     );

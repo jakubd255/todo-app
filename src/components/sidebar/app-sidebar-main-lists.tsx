@@ -1,24 +1,6 @@
-import { Calendar, CalendarDays, Inbox } from "lucide-react";
 import { SidebarGroup, SidebarGroupContent, SidebarMenu } from "../ui/sidebar";
-import SidebarNavigationLink, { SectionNavItem } from "./sidebar-navigation-link";
-
-const MAIN_LISTS: SectionNavItem[] = [
-    {
-        href: "/inbox",
-        label: "Inbox",
-        icon: <Inbox className="text-[#6ee7b7]"/>
-    },
-    {
-        href: "/today",
-        label: "Today",
-        icon: <Calendar className="text-[#22d3ee]"/>
-    },
-    {
-        href: "/upcoming",
-        label: "Upcoming",
-        icon: <CalendarDays className="text-[#f87171]"/>
-    }
-];
+import SidebarNavigationLink from "./sidebar-navigation-link";
+import { MAIN_LISTS } from "@/lib/config/main-lists";
 
 export default function AppSidebarMainLists() {
     return(
@@ -26,7 +8,14 @@ export default function AppSidebarMainLists() {
             <SidebarGroupContent>
                 <SidebarMenu>
                     {MAIN_LISTS.map((list, index) => (
-                        <SidebarNavigationLink item={list} key={index}/>
+                        <SidebarNavigationLink 
+                            item={{
+                                href: list.href,
+                                label: list.label,
+                                icon: <list.icon className={list.colorClass}/>
+                            }} 
+                            key={index}
+                        />
                     ))}
                 </SidebarMenu>
             </SidebarGroupContent>

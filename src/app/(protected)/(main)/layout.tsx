@@ -14,7 +14,9 @@ export default async function MainLayout({children}: Readonly<{children: React.R
     return(
         <ProjectsProvider value={{projects}}>
             <SidebarShell sidebar={<AppSidebar/>}>
-                {children}
+                <div className="w-full max-w-250 mx-auto">
+                    {children}
+                </div>
             </SidebarShell>
         </ProjectsProvider>
     );

@@ -8,6 +8,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../
 import Link from "next/link";
 import logOutAction from "@/actions/auth/log-out";
 import { hasPermission } from "@/lib/auth/permissions";
+import ThemeSubMenu from "./theme-submenu";
 
 export default function SidebarUserMenu() {
     const {isMobile} = useSidebar();
@@ -54,6 +55,8 @@ export default function SidebarUserMenu() {
                                 </Link>
                             </DropdownMenuItem>
                         )}
+                        <ThemeSubMenu/>
+                        <DropdownMenuSeparator/>
                         <DropdownMenuItem onClick={logOutAction}>
                             <LogOut/>
                             Log out

@@ -8,6 +8,7 @@ import PasswordInput from "./password-input";
 import SelectInput, { SelectInputProps } from "./select-input";
 import { Textarea } from "@/components/ui/textarea";
 import ColorSelect, { ColorSelectProps } from "./color-select";
+import DatePicker from "./date-picker";
 
 interface FieldProps {
     name: string;
@@ -128,6 +129,21 @@ export function ColorField({name, label, errors, description, ...select}: Base &
     return(
         <Field name={name} label={label} errors={errors} description={description}>
             <ColorSelect name={name} {...select}/>
+        </Field>
+    );
+}
+
+type DatePickerProps = React.ComponentProps<typeof DatePicker>;
+
+export function DatePickerField({name, label, errors, description, value = "", onValueChange, ...props}: Base & DatePickerProps) {
+    return(
+        <Field name={name} label={label} errors={errors} description={description}>
+            <input type="hidden" name={name} value={value}/>
+            <DatePicker
+                value={value}
+                onValueChange={v => onValueChange(v)}
+                {...props}
+            />
         </Field>
     );
 }

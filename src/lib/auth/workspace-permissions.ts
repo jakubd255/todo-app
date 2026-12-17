@@ -6,7 +6,7 @@ export const WORKSPACE_PERMISSIONS = [
     "project:update:own",
     "project:delete",
     "project:delete:own",
-    "project:reorder"
+    "project:reorder",
 ] as const;
 
 export type WorkspaceRole = WorkspaceMember["role"];
@@ -26,12 +26,15 @@ export const hasWorkspacePermission = (role: WorkspaceRole, permission: Workspac
     return WORKSPACE_ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
 }
 
+export type ProjectResourcePermission = "project:update" | "project:delete" | "project:reorder";
+
 export const canOnResource = (
     role: WorkspaceRole,
-    permission: "project:update" | "project:delete",
+    permission: ProjectResourcePermission,
     resource: {createdBy: string | null},
     userId: string
 ): boolean => {
     if(hasWorkspacePermission(role, permission)) return true;
-    return resource.createdBy === userId && hasWorkspacePermission(role, `${permission}:own`);
+    const own = `${permission}:own` as WorkspacePermission;
+    return resource.createdBy === userId && hasWorkspacePermission(role, own);
 }

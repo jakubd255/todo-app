@@ -13,14 +13,12 @@ export const createProject = async (data: ProjectCreate, exec: Executor = db) =>
         .returning());
 }
 
-const positionAsc = sql`${projects.position} COLLATE "C"`;
-
 export const getProjectsByWorkspaceId = async (workspaceId: string, exec: Executor = db) => {
     return await exec
         .select()
         .from(projects)
         .where(eq(projects.workspaceId, workspaceId))
-        .orderBy(positionAsc, asc(projects.id));
+        .orderBy(sql`${projects.position} COLLATE "C"`, asc(projects.id));
 }
 
 export const getProjectAccess = async (userId: string, projectId: string, exec: Executor = db) => {

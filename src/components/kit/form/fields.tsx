@@ -9,6 +9,7 @@ import SelectInput, { SelectInputProps } from "./select-input";
 import { Textarea } from "@/components/ui/textarea";
 import ColorSelect, { ColorSelectProps } from "./color-select";
 import DatePicker from "./date-picker";
+import ProjectSelect from "./project-select";
 
 interface FieldProps {
     name: string;
@@ -140,6 +141,21 @@ export function DatePickerField({name, label, errors, description, value = "", o
         <Field name={name} label={label} errors={errors} description={description}>
             <input type="hidden" name={name} value={value}/>
             <DatePicker
+                value={value}
+                onValueChange={v => onValueChange(v)}
+                {...props}
+            />
+        </Field>
+    );
+}
+
+type ProjectSelectProps = React.ComponentProps<typeof ProjectSelect>;
+
+export function ProjectSelectField({name, label, errors, description, value = "", onValueChange, ...props}: Base & ProjectSelectProps) {
+    return(
+        <Field name={name} label={label} errors={errors} description={description}>
+            <input type="hidden" name={name} value={value}/>
+            <ProjectSelect
                 value={value}
                 onValueChange={v => onValueChange(v)}
                 {...props}

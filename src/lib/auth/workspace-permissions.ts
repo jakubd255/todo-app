@@ -7,6 +7,12 @@ export const WORKSPACE_PERMISSIONS = [
     "project:delete",
     "project:delete:own",
     "project:reorder",
+    "task:create",
+    "task:update",
+    "task:update:own",
+    "task:delete",
+    "task:delete:own",
+    "task:reorder"
 ] as const;
 
 export type WorkspaceRole = WorkspaceMember["role"];
@@ -17,7 +23,11 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, WorkspacePermissi
         "project:create",
         "project:update:own",
         "project:delete:own",
-        "project:reorder"
+        "project:reorder",
+        "task:create",
+        "task:update",
+        "task:delete:own",
+        "task:reorder"
     ],
     OWNER: [...WORKSPACE_PERMISSIONS]
 }
@@ -27,10 +37,11 @@ export const hasWorkspacePermission = (role: WorkspaceRole, permission: Workspac
 }
 
 export type ProjectResourcePermission = "project:update" | "project:delete" | "project:reorder";
+export type TaskResourcePermission = "task:update" | "task:delete" | "task:reorder";
 
 export const canOnResource = (
     role: WorkspaceRole,
-    permission: ProjectResourcePermission,
+    permission: ProjectResourcePermission | TaskResourcePermission,
     resource: {createdBy: string | null},
     userId: string
 ): boolean => {

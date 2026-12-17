@@ -6,6 +6,7 @@ import * as auditLogs from "./audit-logs";
 import * as workspaces from "./workspaces";
 import * as workspaceMemberss from "./workspace-members";
 import * as projects from "./projects";
+import * as tasks from "./tasks";
 
 export {users} from "./users";
 export {sessions} from "./sessions";
@@ -15,6 +16,7 @@ export {auditLogs} from "./audit-logs";
 export {workspaces} from "./workspaces"
 export {workspaceMembers} from "./workspace-members";
 export {projects} from "./projects";
+export {tasks} from "./tasks";
 
 const schema = {
     ...users,
@@ -24,7 +26,8 @@ const schema = {
     ...auditLogs,
     ...workspaces,
     ...workspaceMemberss,
-    ...projects
+    ...projects,
+    ...tasks
 }
 
 export default schema;

@@ -12,7 +12,7 @@ const PUBLIC_PREFIXES = [
 ];
 
 const REDIRECTS = [
-    {source: "/", destination: "/inbox"}
+    {source: "/", destination: "/today"}
 ];
 
 export const proxy = (request: NextRequest) => {

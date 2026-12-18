@@ -1,22 +1,38 @@
 "use client";
 
-import { useTasks } from "@/components/providers/tasks-provider";
 import TaskCard from "./task-card";
+import { Task } from "@/db/schema/tasks";
 
-export default function TaskList() {
-    const {tasks, moveTaskUp, moveTaskDown} = useTasks();
+interface Props {
+    tasks: Task[];
+    title?: string;
+    showProjects?: boolean;
+    onMoveUp?: (id: string) => void;
+    onMoveDown?: (id: string) => void;
+}
 
+export default function TaskList({tasks, title, showProjects, onMoveUp, onMoveDown}: Props) {
+    if(!tasks.length) return null;
+    
     return(
-        <div className="flex flex-col gap-2 w-full">
-            {tasks.map((task, index) => (
-                <TaskCard task={task}
-                    isFirst={index === 0}
-                    isLast={index === tasks.length - 1}
-                    onMoveUp={moveTaskUp}
-                    onMoveDown={moveTaskDown}
-                    key={task.id}
-                />
-            ))}
-        </div>
+        <section className="flex flex-col">
+            {title && (
+                <h2 className="text-sm font-semibold mb-1">
+                    {title}
+                </h2>
+            )}
+            <div className="flex flex-col gap-2 w-full">
+                {tasks.map((task, index) => (
+                    <TaskCard task={task}
+                        isFirst={index === 0}
+                        isLast={index === tasks.length - 1}
+                        onMoveUp={onMoveUp}
+                        onMoveDown={onMoveDown}
+                        key={task.id}
+                        showProject={showProjects}
+                    />
+                ))}
+            </div>
+        </section>
     );
 }

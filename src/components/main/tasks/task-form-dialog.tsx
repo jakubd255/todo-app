@@ -12,16 +12,22 @@ import { useFormAction } from "@/lib/hooks/use-form-action";
 import { useFormValues } from "@/lib/hooks/use-form-values";
 import { positionAtEnd } from "@/lib/utils/position";
 
-export default function TaskFormDialog({task}: {task?: Task}) {
+interface Props {
+    task?: Task;
+    projectId?: string;
+    dueDate?: string;
+}
+
+export default function TaskFormDialog({task, projectId = "", dueDate = ""}: Props) {
     const {close} = useDialogControl();
     const {tasks, addTask, updateTask} = useTasks();
 
     const {values, bind} = useFormValues({
         title: task?.title ?? "",
         description: task?.description ?? "",
-        dueDate: task?.dueDate ?? "",
+        dueDate: task?.dueDate ?? dueDate,
         priority: task ? String(task.priority) : "4",
-        projectId: task?. projectId ?? ""
+        projectId: task?.projectId ?? projectId
     });
 
     const position = positionAtEnd(tasks);

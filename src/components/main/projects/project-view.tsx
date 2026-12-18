@@ -6,6 +6,7 @@ import { formatPageTitle } from "@/lib/utils/title";
 import { Hash } from "lucide-react";
 import { notFound } from "next/navigation";
 import { useEffect } from "react";
+import ProjectTaskList from "../tasks/project-task-list";
 
 export default function ProjectView({id}: {id: string}) {
     const {projects} = useProjects();
@@ -21,6 +22,8 @@ export default function ProjectView({id}: {id: string}) {
         <PageHeader 
             title={project.name}
             icon={<Hash className="size-8" style={{color: project.color}}/>}
-        />
+        >
+            <ProjectTaskList projectId={project.id}/>
+        </PageHeader>
     );
 }

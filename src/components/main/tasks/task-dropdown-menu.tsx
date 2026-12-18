@@ -10,8 +10,8 @@ export interface TaskDropdownMenuProps {
     task: Task;
     isFirst: boolean;
     isLast: boolean;
-    onMoveUp: (id: string) => void;
-    onMoveDown: (id: string) => void;
+    onMoveUp?: (id: string) => void;
+    onMoveDown?: (id: string) => void;
 }
 
 export default function TaskDropdownMenu({task, isFirst, isLast, onMoveUp, onMoveDown}: TaskDropdownMenuProps) {
@@ -19,14 +19,14 @@ export default function TaskDropdownMenu({task, isFirst, isLast, onMoveUp, onMov
         {
             icon: MoveUp,
             label: "Move up",
-            onSelect: () => onMoveUp(task.id),
-            disabled: isFirst
+            onSelect: () => onMoveUp?.(task.id),
+            disabled: isFirst || !onMoveUp
         },
         {
             icon: MoveDown,
             label: "Move down",
-            onSelect: () => onMoveDown(task.id),
-            disabled: isLast
+            onSelect: () => onMoveDown?.(task.id),
+            disabled: isLast || !onMoveDown
         },
         {separator: true},
         {

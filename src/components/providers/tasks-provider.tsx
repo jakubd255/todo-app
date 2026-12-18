@@ -1,0 +1,49 @@
+"use client";
+
+import moveTaskAction from "@/actions/tasks/move-task";
+import { Task } from "@/db/schema/tasks";
+import useOrderedList from "@/lib/hooks/use-ordered-list";
+import { createContext, useContext, useMemo } from "react";
+
+
+interface ContextValueType {
+    tasks: Task[];
+}
+
+type ContextType = {
+    tasks: Task[];
+    addTask: (tasks: Task) => void;
+    updateTask: (id: string, patch: Partial<Task>) => void;
+    deleteTask: (id: string) => void;
+    moveTaskUp: (id: string) => void;
+    moveTaskDown: (id: string) => void;
+};
+
+const TasksContext = createContext<ContextType | undefined>(undefined);
+
+export const TasksProvider = ({children, value}: React.PropsWithChildren<{value: ContextValueType}>) => {
+    const {items, add, update, remove, moveUp, moveDown} = useOrderedList(value.tasks, moveTaskAction);
+
+    const contextValue = useMemo(() => ({
+        tasks: items,
+        addTask: add,
+        updateTask: update,
+        deleteTask: remove,
+        moveTaskUp: moveUp,
+        moveTaskDown: moveDown
+    }), [items, add, update, remove, moveUp, moveDown]);
+    
+    return(
+        <TasksContext.Provider value={contextValue}>
+            {children}
+        </TasksContext.Provider>
+    );
+}
+
+export const useTasks = () => {
+    const context = useContext(TasksContext);
+    if (context === undefined) {
+        throw new Error("useTasks must be used within TasksProvider");
+    }
+    return context;
+}

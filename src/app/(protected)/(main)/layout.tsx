@@ -1,7 +1,9 @@
 import { ProjectsProvider } from "@/components/providers/projects-provider";
+import { TasksProvider } from "@/components/providers/tasks-provider";
 import AppSidebar from "@/components/sidebar/app-sidebar";
 import SidebarShell from "@/components/sidebar/sidebar-shell";
 import { getProjectsByWorkspaceId } from "@/db/queries/projects";
+import { getVisibleTasks } from "@/db/queries/tasks";
 import { requireAuth } from "@/lib/auth/session";
 import { getActiveWorkspace } from "@/service/workspace/active";
 
@@ -9,15 +11,20 @@ export default async function MainLayout({children}: Readonly<{children: React.R
     const {user} = await requireAuth();
     const {active} =  await getActiveWorkspace(user.id);
 
-    const projects = await getProjectsByWorkspaceId(active.id);
+    const [projects, tasks] = await Promise.all([
+        getProjectsByWorkspaceId(active.id),
+        getVisibleTasks(user.id, active.id)
+    ]);
     
     return(
         <ProjectsProvider value={{projects}}>
-            <SidebarShell sidebar={<AppSidebar/>}>
-                <div className="w-full max-w-250 mx-auto">
-                    {children}
-                </div>
-            </SidebarShell>
+            <TasksProvider value={{tasks}}>
+                <SidebarShell sidebar={<AppSidebar/>}>
+                    <div className="w-full max-w-250 mx-auto">
+                        {children}
+                    </div>
+                </SidebarShell>
+            </TasksProvider>
         </ProjectsProvider>
     );
 }

@@ -4,6 +4,7 @@ import TaskDoneCheckbox from "./task-done-checkbox";
 import TaskDropdownMenu, { TaskDropdownMenuProps } from "./task-dropdown-menu";
 import TaskPriorityBadge from "./task-priority-badge";
 import TaskProjectBadge from "./task-project-badge";
+import TaskCompletedBadge from "./task-complete-badge";
 
 export default function TaskCard(props: TaskDropdownMenuProps & {showProject?: boolean}) {
     const {task, showProject} = props;
@@ -24,7 +25,10 @@ export default function TaskCard(props: TaskDropdownMenuProps & {showProject?: b
                 )}
                 <div className="flex justify-between empty:hidden">
                     <div className="flex gap-2">
-                        <TaskPriorityBadge priority={task.priority}/>
+                        {task.completedAt && (
+                            <TaskCompletedBadge completedAt={task.completedAt}/>
+                        )}
+                        <TaskPriorityBadge priority={task.priority} completed={!!task.completedAt}/>
                         <TaskDateBadge task={task}/>
                     </div>
                     {showProject && (

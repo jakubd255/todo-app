@@ -12,7 +12,7 @@ export default function TaskDateBadge({task}: {task: Task}) {
             variant="outline"
             className={cn(
                 "inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium",
-                getDateColor(new Date(task.dueDate), {variant: "badge"})
+                !task.completedAt && getDateColor(new Date(task.dueDate), {variant: "badge"})
             )}
         >
             <Calendar className="size-3"/>

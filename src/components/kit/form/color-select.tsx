@@ -1,12 +1,11 @@
 import SelectInput, { SelectInputProps } from "@/components/kit/form/select-input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const COLORS = [
     {value: "#B8255F", name: "Cherry Red"},
     {value: "#DB4035", name: "Red"},
     {value: "#FF9933", name: "Orange"},
     {value: "#FAD000", name: "Yellow"},
-    {value: "#AFB83B", name: "Olive Greem"},
+    {value: "#AFB83B", name: "Olive Green"},
     {value: "#7ECC49", name: "Apple Green"},
     {value: "#299438", name: "Green"},
     {value: "#6ACCBC", name: "Cyan"},
@@ -18,7 +17,7 @@ export const COLORS = [
     {value: "#AF38EB", name: "Violet"},
     {value: "#EB96EB", name: "Lavender"},
     {value: "#E05194", name: "Pink"},
-    {value: "#FF8D85", name: "Solmon"},
+    {value: "#FF8D85", name: "Salmon"},
     {value: "#808080", name: "Charcoal"},
     {value: "#B8B8B8", name: "Light Gray"},
     {value: "#CCAC93", name: "Taupe"}

@@ -1,0 +1,62 @@
+"use client";
+
+import addTaskAction from "@/actions/tasks/add-task";
+import updateTaskAction from "@/actions/tasks/update-task";
+import ActionDialog from "@/components/kit/action-dialog";
+import { useDialogControl } from "@/components/kit/dialog-launcher";
+import { DatePickerField, PriorityField, ProjectSelectField, TextareaField, TextField } from "@/components/kit/form/fields";
+import { FieldGroup } from "@/components/kit/form/form";
+import { useTasks } from "@/components/providers/tasks-provider";
+import { Task } from "@/db/schema/tasks";
+import { useFormAction } from "@/lib/hooks/use-form-action";
+import { useFormValues } from "@/lib/hooks/use-form-values";
+import { positionAtEnd } from "@/lib/utils/position";
+
+export default function TaskFormDialog({task}: {task?: Task}) {
+    const {close} = useDialogControl();
+    const {tasks, addTask, updateTask} = useTasks();
+
+    const {values, bind} = useFormValues({
+        title: task?.title ?? "",
+        description: task?.description ?? "",
+        dueDate: task?.dueDate ?? "",
+        priority: task ? String(task.priority) : "4",
+        projectId: task?. projectId ?? ""
+    });
+
+    const position = positionAtEnd(tasks);
+
+    const [_, action, pending] = useFormAction(task ? updateTaskAction : addTaskAction, {onSuccess: (result) => {
+        if(task) updateTask(task.id, {
+            ...values,
+            priority: Number(values.priority),
+        });
+        else addTask(result.task);
+        close();
+    }});
+
+    return(
+        <ActionDialog 
+            title={task ? "Edit task" : "Add task"}
+            action={action}
+            pending={pending}
+        >
+            <FieldGroup>
+                <TextField label="Title" {...bind("title")}/>
+                <TextareaField label="Description" {...bind("description")}/>
+                <div className="flex gap-2 w-full">
+                    {!task && (
+                        <ProjectSelectField label="Project" {...bind("projectId")}/>
+                    )}
+                    <PriorityField label="Priority" {...bind("priority")}/>
+                    <DatePickerField label="Date" {...bind("dueDate")}/>
+                </div>
+                {task ? (
+                    <input type="hidden" name="id" value={task.id} hidden/>
+                ) : (
+                    <input type="hidden" name="position" value={position} hidden/>
+                )}
+            </FieldGroup>
+        </ActionDialog>
+    );
+}

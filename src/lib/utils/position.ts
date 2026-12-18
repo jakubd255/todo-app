@@ -36,3 +36,8 @@ export const moveItem = <T extends Positioned>(items: T[], id: string, toIndex: 
         return null;
     }
 }
+
+export const comparePosition = (a: Positioned, b: Positioned) => {
+    if(a.position !== b.position) return a.position < b.position ? -1 : 1;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}

@@ -53,6 +53,13 @@ export const updateTaskPosition = async (id: string, position: string, exec: Exe
         .returning({id: tasks.id}));
 }
 
+export const setTaskCompleted = async (id: string, done: boolean, exec: Executor = db) => {
+    await exec
+        .update(tasks)
+        .set({completedAt: done ? new Date() : null})
+        .where(eq(tasks.id, id));
+}
+
 export const deleteTaskById = async (id: string, exec: Executor = db) => {
     return first(await exec
         .delete(tasks)

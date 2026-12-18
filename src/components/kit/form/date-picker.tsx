@@ -61,7 +61,7 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
                     id="date"
                     className="justify-between font-normal"
                 >
-                    <span className={cn("flex gap-2 items-center", getDateColor(date, {upcoming: ""}))}>
+                    <span className={cn("flex gap-2 items-center", getDateColor(date, {variant: "text"}))}>
                         <CalendarIcon/> 
                         {date ? date.toLocaleDateString() : "Select date"}
                     </span>

@@ -15,6 +15,7 @@ type ContextType = {
     addTask: (tasks: Task) => void;
     updateTask: (id: string, patch: Partial<Task>) => void;
     deleteTask: (id: string) => void;
+    deleteTasksByProject: (projectId: string) => void;
     moveTaskUp: (id: string) => void;
     moveTaskDown: (id: string) => void;
 };
@@ -22,13 +23,14 @@ type ContextType = {
 const TasksContext = createContext<ContextType | undefined>(undefined);
 
 export const TasksProvider = ({children, value}: React.PropsWithChildren<{value: ContextValueType}>) => {
-    const {items, add, update, remove, moveUp, moveDown} = useOrderedList(value.tasks, moveTaskAction);
+    const {items, add, update, remove, removeWhere, moveUp, moveDown} = useOrderedList(value.tasks, moveTaskAction);
 
     const contextValue = useMemo(() => ({
         tasks: items,
         addTask: add,
         updateTask: update,
         deleteTask: remove,
+        deleteTasksByProject: (projectId: string) => removeWhere(t => t.projectId === projectId),
         moveTaskUp: moveUp,
         moveTaskDown: moveDown
     }), [items, add, update, remove, moveUp, moveDown]);

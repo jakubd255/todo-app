@@ -11,19 +11,23 @@ export default function TodayTaskList() {
     const today = useToday();
 
     if(!today) return null;
+
+    const overdue = overdueTasks(tasks, today);
+    const dueToday = dueTodayTasks(tasks, today);
         
     return(
         <div className="flex flex-col gap-5 w-full">
             <TaskList
                 title="Overdue"
-                tasks={overdueTasks(tasks, today)}
+                tasks={overdue}
                 showProjects
                 hideEmpty
             />
             <TaskList
                 title="Today"
-                tasks={dueTodayTasks(tasks, today)}
+                tasks={dueToday}
                 showProjects
+                hideEmpty={overdue.length > 0}
             />
             <AddTask dueDate={today}/>
         </div>

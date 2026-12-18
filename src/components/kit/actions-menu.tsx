@@ -44,11 +44,23 @@ interface Props {
     label?: string;
     align?: "start" | "center" | "end";
     bare?: boolean;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
 const TRIGGER_ICON = <Ellipsis className="w-4 h-4"/>;
 
-export default function ActionsMenu({entries, trigger = TRIGGER_ICON, triggerVariant = "ghost", triggerClassName, label = "Actions", align, bare}: Props) {
+export default function ActionsMenu({
+    entries,
+    trigger = TRIGGER_ICON,
+    triggerVariant = "ghost",
+    triggerClassName,
+    label = "Actions",
+    align,
+    bare,
+    open,
+    onOpenChange,
+}: Props) {
     const [dialog, setDialog] = useState<{node: React.ReactNode; open: boolean}>();
 
     const visible = tidy(entries);
@@ -56,7 +68,7 @@ export default function ActionsMenu({entries, trigger = TRIGGER_ICON, triggerVar
 
     return(
         <>
-            <DropdownMenu>
+            <DropdownMenu open={open} onOpenChange={onOpenChange}>
                 <DropdownMenuTrigger asChild>
                     {bare ? trigger : (
                         <Button variant={triggerVariant} size="icon" className={triggerClassName} aria-label={label}>

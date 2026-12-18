@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ColorSelect, { ColorSelectProps } from "./color-select";
 import DatePicker from "./date-picker";
 import ProjectSelect from "./project-select";
+import PrioritySelect, { PrioritySelectProps } from "./priority-select";
 
 interface FieldProps {
     name: string;
@@ -130,6 +131,14 @@ export function ColorField({name, label, errors, description, ...select}: Base &
     return(
         <Field name={name} label={label} errors={errors} description={description}>
             <ColorSelect name={name} {...select}/>
+        </Field>
+    );
+}
+
+export function PriorityField({name, label, errors, description, ...select}: Base & Omit<PrioritySelectProps, "name" | "id">) {
+    return(
+        <Field name={name} label={label} errors={errors} description={description}>
+            <PrioritySelect name={name} {...select}/>
         </Field>
     );
 }

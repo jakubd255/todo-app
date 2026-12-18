@@ -3,23 +3,17 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils/cn";
-import { getDateColor, shiftDate } from "@/lib/utils/date";
+import { formatDate, getDateColor, parseDate, shiftDate, toDateString } from "@/lib/utils/date";
 import { useState } from "react";
 import { Calendar as CalendarSelect } from "@/components/ui/calendar";
 import { Ban, Calendar as CalendarIcon, CalendarDays, ChevronDown, Sun } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { format } from "date-fns";
 
 interface Props {
     modal?: boolean;
     value: string;
     onValueChange: (value: string) => void;
 }
-
-const parseDate = (value: string) =>
-    value ? new Date(`${value}T00:00:00`) : undefined;
-
-const formatDate = (date: Date) => format(date, "yyyy-MM-dd");
 
 const PRESETS = [
     {
@@ -48,8 +42,8 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
     const [open, setOpen] = useState(false);
     const date = parseDate(value);
 
-    const handleSetDate = (date?: Date) => {
-        onValueChange(date ? formatDate(date) : "");
+    const handleSetDate = (nextDate?: Date) => {
+        onValueChange(nextDate ? toDateString(nextDate) : "");
         setOpen(false);
     }
 
@@ -63,7 +57,7 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
                 >
                     <span className={cn("flex gap-2 items-center", getDateColor(date, {variant: "text"}))}>
                         <CalendarIcon/> 
-                        {date ? date.toLocaleDateString() : "Select date"}
+                        {date ? formatDate(date) : "Select date"}
                     </span>
                     <ChevronDown/>
                 </Button>
@@ -72,7 +66,8 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
                 <CalendarSelect
                     mode="single"
                     selected={date}
-                    captionLayout="dropdown"
+                    captionLayout="dropdown-months"
+                    weekStartsOn={1}
                     onSelect={handleSetDate}
                 />
                 <Separator/>

@@ -1,11 +1,11 @@
 "use client";
 
-import { formatDateTimeShort } from "@/lib/utils/date-format";
 import { Session as AuthSession } from "lucia";
 import DeleteSessionDialog from "./delete-session-dialog";
 import { Trash2 } from "lucide-react";
 import { Session } from "@/db/schema/sessions";
 import DialogLauncher from "@/components/kit/dialog-launcher";
+import { formatDateTimeShort } from "@/lib/utils/date";
 
 interface Props {
     session: Session;

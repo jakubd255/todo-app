@@ -18,6 +18,7 @@ export default function TodayTaskList() {
                 title="Overdue"
                 tasks={overdueTasks(tasks, today)}
                 showProjects
+                hideEmpty
             />
             <TaskList
                 title="Today"

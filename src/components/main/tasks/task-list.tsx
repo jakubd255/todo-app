@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyTasksState from "./empty-task-state";
 import TaskCard from "./task-card";
 import { Task } from "@/db/schema/tasks";
 
@@ -9,10 +10,12 @@ interface Props {
     showProjects?: boolean;
     onMoveUp?: (id: string) => void;
     onMoveDown?: (id: string) => void;
+    hideEmpty?: boolean;
 }
 
-export default function TaskList({tasks, title, showProjects, onMoveUp, onMoveDown}: Props) {
-    if(!tasks.length) return null;
+export default function TaskList({tasks, title, showProjects, onMoveUp, onMoveDown, hideEmpty}: Props) {
+    if(!tasks.length && hideEmpty) return null;
+    if(!tasks.length) return(<EmptyTasksState/>);
     
     return(
         <section className="flex flex-col">

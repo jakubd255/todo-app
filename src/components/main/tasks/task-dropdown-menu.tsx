@@ -1,0 +1,48 @@
+"use client";
+
+import ActionsMenu, { MenuEntry } from "@/components/kit/actions-menu";
+import { Task } from "@/db/schema/tasks";
+import { MoveDown, MoveUp, SquarePen, Trash2 } from "lucide-react";
+import DeleteTaskDialog from "./delete-task-dialog";
+import TaskFormDialog from "./task-form-dialog";
+
+export interface TaskDropdownMenuProps {
+    task: Task;
+    isFirst: boolean;
+    isLast: boolean;
+    onMoveUp: (id: string) => void;
+    onMoveDown: (id: string) => void;
+}
+
+export default function TaskDropdownMenu({task, isFirst, isLast, onMoveUp, onMoveDown}: TaskDropdownMenuProps) {
+    const entries: MenuEntry[] = [
+        {
+            icon: MoveUp,
+            label: "Move up",
+            onSelect: () => onMoveUp(task.id),
+            disabled: isFirst
+        },
+        {
+            icon: MoveDown,
+            label: "Move down",
+            onSelect: () => onMoveDown(task.id),
+            disabled: isLast
+        },
+        {separator: true},
+        {
+            icon: SquarePen,
+            label: "Edit task",
+            dialog: <TaskFormDialog task={task}/>
+        },
+        {
+            icon: Trash2,
+            label: "Delete task",
+            destructive: true,
+            dialog: <DeleteTaskDialog task={task}/>
+        }
+    ];
+
+    return(
+        <ActionsMenu entries={entries} triggerClassName="w-7 h-7"/>
+    );
+}

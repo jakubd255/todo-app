@@ -7,6 +7,7 @@ import { SidebarMenuAction } from "../ui/sidebar";
 import ProjectFormDialog from "../main/projects/project-form-dialog";
 import DeleteProjectDialog from "../main/projects/delete-project-dialog";
 import { memo } from "react";
+import { cn } from "@/lib/utils/cn";
 
 export interface ProjectDropdownMenuProps {
     project: Project;
@@ -14,19 +15,21 @@ export interface ProjectDropdownMenuProps {
     isLast: boolean;
     onMoveUp: (id: string) => void;
     onMoveDown: (id: string) => void;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
-export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMoveUp, onMoveDown}: ProjectDropdownMenuProps) {
+export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMoveUp, onMoveDown, open, onOpenChange}: ProjectDropdownMenuProps) {
     const entries: MenuEntry[] = [
         {
             icon: MoveUp,
-            label: "Move up",
+            label: "Move project up",
             onSelect: () => onMoveUp(project.id),
             disabled: isFirst
         },
         {
             icon: MoveDown,
-            label: "Move down",
+            label: "Move project down",
             onSelect: () => onMoveDown(project.id),
             disabled: isLast
         },
@@ -47,8 +50,16 @@ export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMo
     return(
         <ActionsMenu
             entries={entries}
+            open={open}
+            onOpenChange={onOpenChange}
             trigger={(
-                <SidebarMenuAction>
+                <SidebarMenuAction className={cn(
+                    "opacity-0 transition-opacity group-hover/project:opacity-100",
+                    "group-data-[menu-open=true]/project:opacity-100",
+                    "group-data-[menu-open=true]/project:bg-sidebar-accent",
+                    "group-data-[menu-open=true]/project:text-sidebar-accent-foreground",
+                    "cursor-pointer"
+                )}>
                     <MoreHorizontal/>
                 </SidebarMenuAction>
             )}

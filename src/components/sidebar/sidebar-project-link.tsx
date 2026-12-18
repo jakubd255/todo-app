@@ -1,24 +1,26 @@
 import { usePathname } from "next/navigation";
-import { SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
+import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
 import Link from "next/link";
 import { Hash } from "lucide-react";
 import ProjectDropdownMenu, { ProjectDropdownMenuProps } from "./project-dropdown-menu";
-
-export interface ProjectNavItem {
-    name: string;
-    id: string;
-    color: string;
-}
+import { useTasks } from "../providers/tasks-provider";
+import { projectTasks } from "@/lib/utils/task-filters";
+import { useState } from "react";
 
 export default function SidebarProjectLink(props: ProjectDropdownMenuProps) {
     const {project} = props;
+
     const path = `/project/${project.id}`;
 
     const {setOpenMobile} = useSidebar();
     const pathname = usePathname();
+    const {tasks} = useTasks();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const count = projectTasks(tasks, project.id).length;
     
     return(
-        <SidebarMenuItem>
+        <SidebarMenuItem className="group/project" data-menu-open={menuOpen || undefined}>
             <SidebarMenuButton isActive={pathname.startsWith(path)} asChild>
                 <Link href={path} onClick={() => setOpenMobile(false)}>
                     <Hash style={{color: project.color}}/>
@@ -27,7 +29,14 @@ export default function SidebarProjectLink(props: ProjectDropdownMenuProps) {
                     </span>
                 </Link>
             </SidebarMenuButton>
-            <ProjectDropdownMenu {...props}/>
+            <SidebarMenuBadge className="pointer-events-none transition-opacity group-hover/project:opacity-0 group-data-[menu-open=true]/project:opacity-0">
+                {count}
+            </SidebarMenuBadge>
+            <ProjectDropdownMenu
+                {...props}
+                open={menuOpen}
+                onOpenChange={setMenuOpen} 
+            />
         </SidebarMenuItem>
     );
 }

@@ -18,13 +18,13 @@ export default function TaskDropdownMenu({task, isFirst, isLast, onMoveUp, onMov
     const entries: MenuEntry[] = [
         {
             icon: MoveUp,
-            label: "Move up",
+            label: "Move task up",
             onSelect: () => onMoveUp?.(task.id),
             disabled: isFirst || !onMoveUp
         },
         {
             icon: MoveDown,
-            label: "Move down",
+            label: "Move task down",
             onSelect: () => onMoveDown?.(task.id),
             disabled: isLast || !onMoveDown
         },

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
+import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
 import { usePathname } from "next/navigation";
 
 export interface SectionNavItem {
@@ -9,6 +9,7 @@ export interface SectionNavItem {
     href: string;
     icon: React.ReactNode;
     exact?: boolean;
+    badge?: number;
 }
 
 export default function SidebarNavigationLink({item}: {item: SectionNavItem}) {
@@ -28,6 +29,11 @@ export default function SidebarNavigationLink({item}: {item: SectionNavItem}) {
                     </span>
                 </Link>
             </SidebarMenuButton>
+            {item.badge && (
+                <SidebarMenuBadge>
+                    {item.badge}
+                </SidebarMenuBadge>
+            )}
         </SidebarMenuItem>
     );
 }

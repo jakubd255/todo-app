@@ -1,4 +1,5 @@
 import { Task } from "@/db/schema/tasks";
+import { MainListSlug } from "../config/main-lists";
 
 const isOpen = (t: Task) => !t.completedAt;
 
@@ -19,3 +20,16 @@ export const dueTodayTasks = (tasks: Task[], today: string) =>
 
 export const upcomingTasks = (tasks: Task[], today: string) =>
     tasks.filter(t => isOpen(t) && t.dueDate && t.dueDate > today).sort(byDueDate);
+
+export const mainListTaskCount = (tasks: Task[], slug: MainListSlug, today: string | null): number | undefined => {
+    switch(slug) {
+        case "inbox":
+            return inboxTasks(tasks).length;
+        case "today":
+            if(!today) return undefined;
+            return overdueTasks(tasks, today).length + dueTodayTasks(tasks, today).length;
+        case "upcoming":
+            if(!today) return undefined;
+            return upcomingTasks(tasks, today).length;
+    }
+}

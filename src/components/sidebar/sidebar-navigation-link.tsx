@@ -29,7 +29,7 @@ export default function SidebarNavigationLink({item}: {item: SectionNavItem}) {
                     </span>
                 </Link>
             </SidebarMenuButton>
-            {item.badge && (
+            {!!item.badge && (
                 <SidebarMenuBadge>
                     {item.badge}
                 </SidebarMenuBadge>

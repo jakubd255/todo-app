@@ -29,9 +29,11 @@ export default function SidebarProjectLink(props: ProjectDropdownMenuProps) {
                     </span>
                 </Link>
             </SidebarMenuButton>
-            <SidebarMenuBadge className="pointer-events-none transition-opacity group-hover/project:opacity-0 group-data-[menu-open=true]/project:opacity-0">
-                {count}
-            </SidebarMenuBadge>
+            {!!count && (
+                <SidebarMenuBadge className="pointer-events-none transition-opacity group-hover/project:opacity-0 group-data-[menu-open=true]/project:opacity-0">
+                    {count}
+                </SidebarMenuBadge>
+            )}
             <ProjectDropdownMenu
                 {...props}
                 open={menuOpen}

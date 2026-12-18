@@ -12,11 +12,24 @@ export default function ProjectView({id}: {id: string}) {
     const {projects} = useProjects();
     const project = projects.find((item) => item.id === id);
 
-    if(!project) notFound();
-
     useEffect(() => {
-        document.title = formatPageTitle(project.name);
-    }, [project]);
+        if(!project) return;
+
+        const title = formatPageTitle(project.name);
+        document.title = title;
+
+        const element = document.querySelector("title");
+        if(!element) return;
+
+        const observer = new MutationObserver(() => {
+            if(document.title !== title) document.title = title;
+        });
+        observer.observe(element, {childList: true, characterData: true, subtree: true});
+
+        return () => observer.disconnect();
+    }, [project?.name]);
+
+    if(!project) notFound();
 
     return(
         <PageHeader 

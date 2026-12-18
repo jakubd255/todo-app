@@ -31,5 +31,10 @@ export const mainListTaskCount = (tasks: Task[], slug: MainListSlug, today: stri
         case "upcoming":
             if(!today) return undefined;
             return upcomingTasks(tasks, today).length;
+        case "completed":
+            return undefined;
     }
 }
+
+export const completedTasks = (tasks: Task[]) => 
+    tasks.filter(t => !isOpen(t)).sort((a, b) => +new Date(b.completedAt!) - +new Date(a.completedAt!));

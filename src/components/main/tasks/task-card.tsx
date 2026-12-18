@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils/cn";
 import TaskDateBadge from "./task-date-badge";
 import TaskDoneCheckbox from "./task-done-checkbox";
 import TaskDropdownMenu, { TaskDropdownMenuProps } from "./task-dropdown-menu";
@@ -13,7 +14,7 @@ export default function TaskCard(props: TaskDropdownMenuProps & {showProject?: b
                 <TaskDoneCheckbox task={task}/>
             </div>
             <div className="flex-1 flex flex-col gap-1">
-                <span>
+                <span className={cn(task.completedAt && "line-through text-muted-foreground")}>
                     {task.title}
                 </span>
                 {task.description && (

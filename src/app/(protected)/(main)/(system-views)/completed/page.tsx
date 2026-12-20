@@ -1,4 +1,4 @@
-import CompletedTaskList from "@/components/main/tasks/completedt-task-list";
+import CompletedTaskList from "@/components/main/tasks/completed-task-list";
 import MainListHeader from "@/components/main/views/main-list-header";
 import { Metadata } from "next";
 

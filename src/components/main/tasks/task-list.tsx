@@ -1,8 +1,13 @@
 "use client";
 
+import { useTasks } from "@/components/providers/tasks-provider";
 import EmptyTasksState from "./empty-task-state";
 import TaskCard from "./task-card";
 import { Task } from "@/db/schema/tasks";
+import { useCallback } from "react";
+import { positionAfter } from "@/lib/utils/position";
+import { toast } from "sonner";
+import duplicateTaskAction from "@/actions/tasks/duplicate-task";
 
 interface Props {
     tasks: Task[];
@@ -16,6 +21,22 @@ interface Props {
 export default function TaskList({tasks, title, showProjects, onMoveUp, onMoveDown, hideEmpty}: Props) {
     if(!tasks.length && hideEmpty) return null;
     if(!tasks.length) return(<EmptyTasksState/>);
+
+    const {tasks: allTasks, addTask} = useTasks();
+
+    const duplicateTask = useCallback(async (id: string) => {
+        const task = allTasks.find(t => t.id === id);
+        if(!task) return;
+
+        const siblings = allTasks.filter(t => t.projectId === task.projectId);
+        const position = positionAfter(siblings, id);
+        if(!position) return toast.error("Could not duplicate the task");
+
+        const result = await duplicateTaskAction(id, position);
+        if(!result.success) return toast.error("Could not duplicate the task");
+
+        addTask(result.task);
+    }, [allTasks, addTask]);
     
     return(
         <section className="flex flex-col">
@@ -31,8 +52,9 @@ export default function TaskList({tasks, title, showProjects, onMoveUp, onMoveDo
                         isLast={index === tasks.length - 1}
                         onMoveUp={onMoveUp}
                         onMoveDown={onMoveDown}
-                        key={task.id}
+                        onDuplicate={duplicateTask}
                         showProject={showProjects}
+                        key={task.id}
                     />
                 ))}
             </div>

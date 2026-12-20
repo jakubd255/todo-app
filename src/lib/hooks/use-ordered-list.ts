@@ -57,16 +57,21 @@ export default function useOrderedList<T extends Positioned>(
         if(!response.success) commit(snapshot);
     }, [siblingsOf, commit, persistMove]);
 
-    const moveUp = useCallback((id: string) => {
-        const i = siblingsOf(id).findIndex(item => item.id === id);
-        if(i > 0) move(id, i - 1);
+    const step = useCallback((id: string, direction: 1 | -1, isVisible: (item: T) => boolean = () => true) => {
+        const siblings = siblingsOf(id);
+        const from = siblings.findIndex(item => item.id === id);
+        if(from === -1) return;
+
+        let to = from + direction;
+        while(siblings[to] && !isVisible(siblings[to])) to += direction;
+        if(!siblings[to]) return;
+
+        move(id, to);
     }, [siblingsOf, move]);
 
-    const moveDown = useCallback((id: string) => {
-        const siblings = siblingsOf(id);
-        const i = siblings.findIndex(item => item.id === id);
-        if(i !== -1 && i < siblings.length - 1) move(id, i + 1);
-    }, [siblingsOf, move]);
+    const moveUp = useCallback((id: string, isVisible?: (item: T) => boolean) => step(id, -1, isVisible), [step]);
+
+    const moveDown = useCallback((id: string, isVisible?: (item: T) => boolean) => step(id, 1, isVisible), [step]);
 
     return {items, add, addMany, update, remove, removeWhere, move, moveUp, moveDown}
 }

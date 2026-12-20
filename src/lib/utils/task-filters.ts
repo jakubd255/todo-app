@@ -3,11 +3,13 @@ import { MainListSlug } from "../config/main-lists";
 
 const isOpen = (t: Task) => !t.completedAt;
 
-export const inboxTasks = (tasks: Task[]) => 
-    tasks.filter(t => isOpen(t) && !t.projectId);
+const openFirst = (a: Task, b: Task) => Number(!isOpen(a)) - Number(!isOpen(b));
 
-export const projectTasks = (tasks: Task[], projectId: string) =>
-    tasks.filter(t => isOpen(t) && t.projectId === projectId);
+export const inboxTasks = (tasks: Task[], includeCompleted = false) =>
+    tasks.filter(t => !t.projectId && (includeCompleted || isOpen(t)));
+
+export const projectTasks = (tasks: Task[], projectId: string, includeCompleted = false) =>
+    tasks.filter(t => t.projectId === projectId && (includeCompleted || isOpen(t)));
 
 const byDueDate = (a: Task, b: Task) => 
     (a.dueDate ?? "").localeCompare(b.dueDate ?? "");

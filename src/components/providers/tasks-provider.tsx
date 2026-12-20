@@ -9,6 +9,8 @@ interface ContextValueType {
     tasks: Task[];
 }
 
+type MoveTask = (id: string, isVisible?: (task: Task) => boolean) => void;
+
 type ContextType = {
     tasks: Task[];
     addTask: (tasks: Task) => void;
@@ -16,13 +18,13 @@ type ContextType = {
     updateTask: (id: string, patch: Partial<Task>) => void;
     deleteTask: (id: string) => void;
     deleteTasksByProject: (projectId: string) => void;
-    moveTaskUp: (id: string) => void;
-    moveTaskDown: (id: string) => void;
-};
+    moveTaskUp: MoveTask;
+    moveTaskDown: MoveTask;
+}
 
 const TasksContext = createContext<ContextType | undefined>(undefined);
 
-const taskGroup = (task: Task) => `${task.projectId ?? "inbox"}:${task.completedAt ? "done" : "open"}`;
+const taskGroup = (task: Task) => task.projectId ?? "inbox";
 
 export const TasksProvider = ({children, value}: React.PropsWithChildren<{value: ContextValueType}>) => {
     const {items, add, addMany, update, remove, removeWhere, moveUp, moveDown} = useOrderedList(value.tasks, moveTaskAction, taskGroup);

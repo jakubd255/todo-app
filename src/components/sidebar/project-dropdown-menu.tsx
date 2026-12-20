@@ -2,7 +2,7 @@
 
 import { Project } from "@/db/schema/projects";
 import ActionsMenu, { MenuEntry } from "../kit/actions-menu";
-import { MoreHorizontal, MoveDown, MoveUp, SquarePen, Trash2 } from "lucide-react";
+import { CopyPlus, MoreHorizontal, MoveDown, MoveUp, SquarePen, Trash2 } from "lucide-react";
 import { SidebarMenuAction } from "../ui/sidebar";
 import ProjectFormDialog from "../main/projects/project-form-dialog";
 import DeleteProjectDialog from "../main/projects/delete-project-dialog";
@@ -15,11 +15,12 @@ export interface ProjectDropdownMenuProps {
     isLast: boolean;
     onMoveUp: (id: string) => void;
     onMoveDown: (id: string) => void;
+    onDuplicate: (id: string) => void;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
 }
 
-export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMoveUp, onMoveDown, open, onOpenChange}: ProjectDropdownMenuProps) {
+export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMoveUp, onMoveDown, onDuplicate, open, onOpenChange}: ProjectDropdownMenuProps) {
     const entries: MenuEntry[] = [
         {
             icon: MoveUp,
@@ -38,6 +39,11 @@ export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMo
             icon: SquarePen,
             label: "Edit project",
             dialog: <ProjectFormDialog project={project}/>
+        },
+        {
+            icon: CopyPlus,
+            label: "Duplicate project",
+            onSelect: () => onDuplicate(project.id)
         },
         {
             icon: Trash2,

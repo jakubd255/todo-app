@@ -1,6 +1,6 @@
 import { and, asc, eq, getTableColumns, isNull, or, sql } from "drizzle-orm";
 import db from "..";
-import { TaskCreate, tasks, TaskUpdate } from "../schema/tasks";
+import { Task, TaskCreate, tasks, TaskUpdate } from "../schema/tasks";
 import { Executor, first, newId, one } from "../utils/helpers";
 import { projects, workspaceMembers } from "../schema";
 
@@ -11,6 +11,32 @@ export const createTask = async (data: TaskCreate, exec: Executor = db) => {
         .insert(tasks)
         .values({id, ...data})
         .returning());
+}
+
+export const duplicateTask = async (task: Task, userId: string, position: string, exec: Executor = db) => {
+    const {id, createdAt, completedAt, ...fields} = task;
+
+    return one(await exec
+        .insert(tasks)
+        .values({
+            ...fields,
+            id: newId(),
+            createdBy: userId,
+            position
+        })
+        .returning());
+}
+
+export const duplicateTasks = async (source: Task[], userId: string, projectId: string, exec: Executor = db) => {
+    return await exec
+        .insert(tasks)
+        .values(source.map(({id, createdAt, completedAt, ...fields}) => ({
+            ...fields,
+            id: newId(),
+            projectId,
+            createdBy: userId
+        })))
+        .returning();
 }
 
 export const getVisibleTasks = async (userId: string, workspaceId: string, exec: Executor = db) => {
@@ -35,6 +61,16 @@ export const getTaskAccess = async (userId: string, taskId: string, exec: Execut
             eq(workspaceMembers.userId, userId)
         ))
         .where(eq(tasks.id, taskId)));
+}
+
+export const getOpenTasksByProjectId = async (projectId: string, exec: Executor = db) => {
+    return await exec
+        .select()
+        .from(tasks)
+        .where(
+            and(eq(tasks.projectId, projectId), 
+            isNull(tasks.completedAt)
+        ));
 }
 
 export const updateTask = async (id: string, data: TaskUpdate, exec: Executor = db) => {

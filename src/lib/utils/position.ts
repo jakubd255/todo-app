@@ -41,3 +41,15 @@ export const comparePosition = (a: Positioned, b: Positioned) => {
     if(a.position !== b.position) return a.position < b.position ? -1 : 1;
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
+
+export const positionAfter = (items: Positioned[], id: string) => {
+    const i = items.findIndex(item => item.id === id);
+    if(i === -1) return null;
+
+    try {
+        return generateKeyBetween(items[i].position, items[i + 1]?.position ?? null);
+    } 
+    catch {
+        return null;
+    }
+}

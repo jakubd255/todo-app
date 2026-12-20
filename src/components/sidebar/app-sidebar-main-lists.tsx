@@ -6,6 +6,7 @@ import { SidebarGroup, SidebarGroupContent, SidebarMenu } from "../ui/sidebar";
 import SidebarNavigationLink from "./sidebar-navigation-link";
 import { MAIN_LISTS } from "@/lib/config/main-lists";
 import { mainListTaskCount } from "@/lib/utils/task-filters";
+import SidebarSearch from "./sidebar-search";
 
 export default function AppSidebarMainLists() {
     const {tasks} = useTasks();
@@ -15,6 +16,7 @@ export default function AppSidebarMainLists() {
         <SidebarGroup>
             <SidebarGroupContent>
                 <SidebarMenu>
+                    <SidebarSearch/>
                     {MAIN_LISTS.map((list, index) => (
                         <SidebarNavigationLink 
                             item={{

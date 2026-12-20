@@ -1,13 +1,13 @@
 "use client";
 
 import { Project } from "@/db/schema/projects";
-import ActionsMenu, { MenuEntry } from "../kit/actions-menu";
 import { CopyPlus, MoreHorizontal, MoveDown, MoveUp, SquarePen, Trash2 } from "lucide-react";
-import { SidebarMenuAction } from "../ui/sidebar";
-import ProjectFormDialog from "../main/projects/project-form-dialog";
-import DeleteProjectDialog from "../main/projects/delete-project-dialog";
+import ProjectFormDialog from "./project-form-dialog";
+import DeleteProjectDialog from "./delete-project-dialog";
 import { memo } from "react";
 import { cn } from "@/lib/utils/cn";
+import ActionsMenu, { MenuEntry } from "@/components/kit/actions-menu";
+import { SidebarMenuAction } from "@/components/ui/sidebar";
 
 export interface ProjectDropdownMenuProps {
     project: Project;

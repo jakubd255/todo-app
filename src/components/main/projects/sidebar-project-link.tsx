@@ -1,11 +1,12 @@
 import { usePathname } from "next/navigation";
-import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
 import Link from "next/link";
 import { Hash } from "lucide-react";
 import ProjectDropdownMenu, { ProjectDropdownMenuProps } from "./project-dropdown-menu";
-import { useTasks } from "../providers/tasks-provider";
 import { projectTasks } from "@/lib/utils/task-filters";
 import { useState } from "react";
+import { useTasks } from "@/components/providers/tasks-provider";
+import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils/cn";
 
 export default function SidebarProjectLink(props: ProjectDropdownMenuProps) {
     const {project} = props;
@@ -30,7 +31,10 @@ export default function SidebarProjectLink(props: ProjectDropdownMenuProps) {
                 </Link>
             </SidebarMenuButton>
             {!!count && (
-                <SidebarMenuBadge className="pointer-events-none transition-opacity group-hover/project:opacity-0 group-data-[menu-open=true]/project:opacity-0">
+                <SidebarMenuBadge className={cn(
+                    "pointer-events-none transition-opacity group-hover/project:opacity-0",
+                    "group-data-[menu-open=true]/project:opacity-0"
+                )}>
                     {count}
                 </SidebarMenuBadge>
             )}

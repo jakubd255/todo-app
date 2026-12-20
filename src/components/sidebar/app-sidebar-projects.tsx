@@ -6,7 +6,7 @@ import { SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabe
 import { useCallback, useState } from "react";
 import ProjectFormDialog from "../main/projects/project-form-dialog";
 import { useProjects } from "../providers/projects-provider";
-import SidebarProjectLink from "./sidebar-project-link";
+import SidebarProjectLink from "../main/projects/sidebar-project-link";
 import { useTasks } from "../providers/tasks-provider";
 import { positionAfter } from "@/lib/utils/position";
 import { toast } from "sonner";

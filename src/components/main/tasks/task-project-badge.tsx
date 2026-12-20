@@ -13,7 +13,7 @@ export default function TaskProjectBadge({projectId}: {projectId: string | null}
 
     const inbox = MAIN_LISTS_BY_SLUG.inbox;
 
-    const href = project ? `/projects/${project.id}` : inbox.href;
+    const href = project ? `/project/${project.id}` : inbox.href;
     const label = project ? project.name : inbox.label;
     const icon = project
         ? <Hash className="size-3.5 shrink-0" style={{color: project.color}}/>

@@ -36,8 +36,8 @@ export const hasWorkspacePermission = (role: WorkspaceRole, permission: Workspac
     return WORKSPACE_ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
 }
 
-export type ProjectResourcePermission = "project:update" | "project:delete" | "project:reorder";
-export type TaskResourcePermission = "task:update" | "task:delete" | "task:reorder";
+export type ProjectResourcePermission = "project:create" | "project:update" | "project:delete" | "project:reorder";
+export type TaskResourcePermission = "task:create" | "task:update" | "task:delete" | "task:reorder";
 
 export const canOnResource = (
     role: WorkspaceRole,

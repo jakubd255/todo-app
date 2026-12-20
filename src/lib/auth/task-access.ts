@@ -1,11 +1,11 @@
 import "server-only";
 import { getTaskAccess } from "@/db/queries/tasks";
-import { canOnResource } from "./workspace-permissions";
+import { canOnResource, TaskResourcePermission } from "./workspace-permissions";
 
 export const getTaskPermission = async (
     userId: string,
     taskId: string,
-    permission: "task:update" | "task:delete" | "task:reorder"
+    permission: TaskResourcePermission
 ) => {
     const access = await getTaskAccess(userId, taskId);
     if(!access) return null;

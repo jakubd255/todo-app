@@ -10,7 +10,7 @@ export default function TaskCard(props: TaskDropdownMenuProps & {showProject?: b
     const {task, showProject} = props;
 
     return(
-        <div className="p-2 border rounded-lg flex gap-2 justify-between">
+        <div className="group/task p-2 border rounded-lg flex gap-2 justify-between">
             <div>
                 <TaskDoneCheckbox task={task}/>
             </div>

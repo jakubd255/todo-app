@@ -10,10 +10,15 @@ export default function SidebarShell({sidebar, children}: Props) {
         <SidebarProvider>
             {sidebar}
             <SidebarInset>
-                <SidebarTrigger className="absolute top-2 left-2 z-10"/>
                 <main className="flex flex-col px-2 sm:px-4 my-10 mx-auto w-full">
                     {children}
                 </main>
+                <div className="fixed top-2 right-4">
+                    <SidebarTrigger
+                        className="size-9 backdrop-blur-sm"
+                        variant="outline"
+                    />
+                </div>
             </SidebarInset>
         </SidebarProvider>
     );

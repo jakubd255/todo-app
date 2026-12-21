@@ -8,6 +8,7 @@ export const projects = pgTable("projects", {
     id: text().primaryKey().notNull(),
     workspaceId: text().notNull().references(() => workspaces.id, {onDelete: "cascade"}),
     name: text().notNull(),
+    description: text(),
     color: text().notNull(),
     position: text().notNull(),
     createdBy: text().references(() => users.id, {onDelete: "set null"}),
@@ -16,7 +17,7 @@ export const projects = pgTable("projects", {
 
 export type Project = typeof projects.$inferSelect;
 export type ProjectCreate = Omit<typeof projects.$inferInsert, "id" | "createdAt">;
-export type ProjectUpdate = Partial<Pick<ProjectCreate, "name" | "color">>;
+export type ProjectUpdate = Partial<Pick<ProjectCreate, "name" | "color" | "description">>;
 
 export const projectsRelations = relations(projects, ({one, many}) => ({
     workspace: one(workspaces, {

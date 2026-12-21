@@ -15,14 +15,14 @@ export default async function updateProjectAction(_: unknown, data: FormData) {
         return actionFailure(validationResult.errors).build();
     }
 
-    const {id, name, color} = validationResult.data;
+    const {id, name, description, color} = validationResult.data;
 
     const project = await getProjectPermission(user.id, id, "project:update");
     if(!project) {
         return actionFailure().message("You don't have permission").build();
     }
 
-    await updateProject(id, {name, color});
+    await updateProject(id, {name, description, color});
 
     return actionSuccess().data({project}).build();
 }

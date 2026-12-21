@@ -4,7 +4,7 @@ import ActionDialog from "@/components/kit/action-dialog";
 import { useFormValues } from "@/lib/hooks/use-form-values";
 import { COLORS } from "@/components/kit/form/color-select";
 import { FieldGroup } from "@/components/kit/form/form";
-import { ColorField, TextField } from "@/components/kit/form/fields";
+import { ColorField, TextareaField, TextField } from "@/components/kit/form/fields";
 import { useFormAction } from "@/lib/hooks/use-form-action";
 import addProjectAction from "@/actions/projects/add-project";
 import { useDialogControl } from "@/components/kit/dialog-launcher";
@@ -18,7 +18,8 @@ export default function ProjectFormDialog({project}: {project?: Project}) {
     const {addProject, updateProject, projects} = useProjects();
 
     const {values, bind} = useFormValues({
-        name: project?.name ?? "", 
+        name: project?.name ?? "",
+        description: project?.description ?? "",
         color: project?.color ?? COLORS[0].value
     });
 
@@ -39,6 +40,7 @@ export default function ProjectFormDialog({project}: {project?: Project}) {
         >
             <FieldGroup>
                 <TextField label="Name" {...bind("name")}/>
+                <TextareaField label="Description" {...bind("description")}/>
                 <ColorField label="Color" {...bind("color")}/>
                 {project ? (
                     <input type="hidden" name="id" value={project.id} hidden/>

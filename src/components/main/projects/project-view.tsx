@@ -36,6 +36,7 @@ export default function ProjectView({id}: {id: string}) {
     return(
         <PageHeader 
             title={project.name}
+            description={project.description}
             icon={(
                 <Hash
                     className="size-8"

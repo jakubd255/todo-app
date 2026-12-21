@@ -1,5 +1,5 @@
+import PageHeader from "@/components/kit/page-header";
 import { MAIN_LISTS_BY_SLUG, MainListSlug } from "@/lib/config/main-lists";
-import PageHeader from "../../kit/page-header";
 import { ReactNode } from "react";
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 export default function MainListHeader({slug, children}: Props) {
     const {label, colorClass, icon: Icon} = MAIN_LISTS_BY_SLUG[slug];
 
-    return (
+    return(
         <PageHeader
             title={label}
             icon={<Icon className={`size-8 ${colorClass}`}/>}

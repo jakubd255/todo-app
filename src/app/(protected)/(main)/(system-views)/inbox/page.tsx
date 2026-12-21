@@ -1,4 +1,5 @@
-import InboxView from "@/components/main/views/inbox-view";
+import ProjectTaskList from "@/components/main/tasks/project-task-list";
+import MainListHeader from "@/components/main/views/main-list-header";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 }
 
 export default function InboxPage() {
-    return(<InboxView/>);
+    return(
+        <MainListHeader slug="inbox">
+            <ProjectTaskList projectId=""/>
+        </MainListHeader>
+    );
 }

@@ -1,15 +1,14 @@
+import { Separator } from "@/components/ui/separator";
 import { ReactNode } from "react";
-import { Separator } from "../ui/separator";
 
 interface Props {
     title: string;
     description?: string | null;
     icon?: ReactNode;
-    actions?: ReactNode;
     children?: ReactNode;
 }
 
-export default function PageHeader({title, description, icon, actions, children}: Props) {
+export default function PageHeader({title, description, icon, children}: Props) {
     return(
         <div className="flex flex-col gap-3 items-center">
             <div className="flex flex-col gap-2 w-full">
@@ -20,18 +19,13 @@ export default function PageHeader({title, description, icon, actions, children}
                             {title}
                         </span>
                     </h1>
-                    {actions && (
-                        <div className="ml-auto shrink-0">
-                            {actions}
-                        </div>
-                    )}
                 </div>
                 {description && (
                     <p className="py-0 whitespace-pre-line text-muted-foreground text-sm">
                         {description}
                     </p>
                 )}
-                <Separator/>
+                <Separator />
             </div>
             {children}
         </div>

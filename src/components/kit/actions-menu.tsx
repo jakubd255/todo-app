@@ -68,7 +68,7 @@ export default function ActionsMenu({
 
     return(
         <>
-            <DropdownMenu open={open} onOpenChange={onOpenChange}>
+            <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
                 <DropdownMenuTrigger asChild>
                     {bare ? trigger : (
                         <Button variant={triggerVariant} size="icon" className={triggerClassName} aria-label={label}>

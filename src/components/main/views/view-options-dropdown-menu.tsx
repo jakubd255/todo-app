@@ -16,6 +16,6 @@ export default function ViewOptionsDropdownMenu({showCompleted, onShowCompletedC
     }];
 
     return(
-        <ActionsMenu entries={entries}/>
+        <ActionsMenu entries={entries} triggerVariant="outline"/>
     );
 }

@@ -18,16 +18,17 @@ export default function TodayTaskList() {
     return(
         <div className="flex flex-col gap-5 w-full">
             <TaskList
-                title="Overdue"
+                title={"Overdue"}
                 tasks={overdue}
                 showProjects
                 hideEmpty
             />
             <TaskList
-                title="Today"
+                title={overdue.length > 0 ? "Today" : undefined}
                 tasks={dueToday}
-                showProjects
                 hideEmpty={overdue.length > 0}
+                showProjects
+                hideDate
             />
             <AddTask dueDate={today}/>
         </div>

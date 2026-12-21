@@ -6,8 +6,13 @@ import TaskPriorityBadge from "./task-priority-badge";
 import TaskProjectBadge from "./task-project-badge";
 import TaskCompletedBadge from "./task-complete-badge";
 
-export default function TaskCard(props: TaskDropdownMenuProps & {showProject?: boolean}) {
-    const {task, showProject} = props;
+type Props = TaskDropdownMenuProps & {
+    showProject?: boolean;
+    hideDate?: boolean;
+}
+
+export default function TaskCard(props: Props) {
+    const {task, showProject, hideDate} = props;
 
     return(
         <div className="group/task p-2 border rounded-lg flex gap-2 justify-between">
@@ -29,7 +34,9 @@ export default function TaskCard(props: TaskDropdownMenuProps & {showProject?: b
                             <TaskCompletedBadge completedAt={task.completedAt}/>
                         )}
                         <TaskPriorityBadge priority={task.priority} completed={!!task.completedAt}/>
-                        <TaskDateBadge task={task}/>
+                        {!hideDate && (
+                            <TaskDateBadge task={task}/>
+                        )}
                     </div>
                     {showProject && (
                         <TaskProjectBadge projectId={task.projectId}/>

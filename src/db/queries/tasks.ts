@@ -5,11 +5,9 @@ import { Executor, first, newId, one } from "../utils/helpers";
 import { projects, workspaceMembers } from "../schema";
 
 export const createTask = async (data: TaskCreate, exec: Executor = db) => {
-    const id = newId();
-
     return one(await exec
         .insert(tasks)
-        .values({id, ...data})
+        .values({...data})
         .returning());
 }
 

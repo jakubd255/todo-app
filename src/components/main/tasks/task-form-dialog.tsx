@@ -11,6 +11,7 @@ import { Task } from "@/db/schema/tasks";
 import { useFormAction } from "@/lib/hooks/use-form-action";
 import { useFormValues } from "@/lib/hooks/use-form-values";
 import { positionAtEnd } from "@/lib/utils/position";
+import { useState } from "react";
 
 interface Props {
     task?: Task;
@@ -20,7 +21,7 @@ interface Props {
 
 export default function TaskFormDialog({task, projectId = "", dueDate = ""}: Props) {
     const {close} = useDialogControl();
-    const {tasks, addTask, updateTask} = useTasks();
+    const {tasks, addTask, updateTask, deleteTask} = useTasks();
 
     const {values, bind} = useFormValues({
         title: task?.title ?? "",
@@ -30,27 +31,35 @@ export default function TaskFormDialog({task, projectId = "", dueDate = ""}: Pro
         projectId: task?.projectId ?? projectId
     });
     const position = positionAtEnd(tasks);
+    const [newId] = useState(() => crypto.randomUUID());
 
     const [_, action, pending] = useFormAction(task ? updateTaskAction : addTaskAction, {
         onStart: () => {
-            if(!task) return;
-
-            updateTask(task.id, {
+            const data = {
                 title: values.title,
                 description: values.description,
                 dueDate: values.dueDate || null,
                 priority: Number(values.priority)
-            });
-            close();
-        },
-        onSuccess: (result) => {
-            if(task) return;
+            }
 
-            addTask(result.task);
+            if(task) updateTask(task.id, data);
+            else {
+                addTask({
+                    ...data,
+                    id: newId,
+                    position,
+                    projectId: values.projectId || null,
+                    createdAt: new Date(),
+                    createdBy: null,
+                    completedAt: null
+                });
+            }
+            
             close();
         },
         onError: () => {
             if(task) updateTask(task.id, task);
+            else deleteTask(newId);
         }
     });
 
@@ -70,9 +79,8 @@ export default function TaskFormDialog({task, projectId = "", dueDate = ""}: Pro
                     <PriorityField label="Priority" {...bind("priority")}/>
                     <DatePickerField label="Date" {...bind("dueDate")}/>
                 </div>
-                {task ? (
-                    <input type="hidden" name="id" value={task.id} hidden/>
-                ) : (
+                <input type="hidden" name="id" value={task?.id ?? newId}/>
+                {!task && (
                     <input type="hidden" name="position" value={position} hidden/>
                 )}
             </FieldGroup>

@@ -17,6 +17,7 @@ const dueDate = z.string()
     .transform(emptyToNull);
 
 export const addTaskSchema = z.object({
+    id: z.string().min(10),
     title,
     description,
     priority,

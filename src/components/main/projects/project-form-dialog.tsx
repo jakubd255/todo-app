@@ -25,11 +25,23 @@ export default function ProjectFormDialog({project}: {project?: Project}) {
 
     const position = positionAtEnd(projects);
 
-    const [_, action, pending] = useFormAction(project ? updateProjectAction : addProjectAction, {onSuccess: (result) => {
-        if(project) updateProject(project.id, values);
-        else addProject(result.project);
-        close();
-    }});
+    const [_, action, pending] = useFormAction(project ? updateProjectAction : addProjectAction, {
+        onStart: () => {
+            if(!project) return;
+
+            updateProject(project.id, values);
+            close();
+        },
+        onSuccess: (result) => {
+            if(project) return;
+           
+            addProject(result.project);
+            close();
+        },
+        onError: () => {
+            if(project) updateProject(project.id, project);
+        }
+    });
 
     return(
         <ActionDialog

@@ -29,17 +29,30 @@ export default function TaskFormDialog({task, projectId = "", dueDate = ""}: Pro
         priority: task ? String(task.priority) : "4",
         projectId: task?.projectId ?? projectId
     });
-
     const position = positionAtEnd(tasks);
 
-    const [_, action, pending] = useFormAction(task ? updateTaskAction : addTaskAction, {onSuccess: (result) => {
-        if(task) updateTask(task.id, {
-            ...values,
-            priority: Number(values.priority),
-        });
-        else addTask(result.task);
-        close();
-    }});
+    const [_, action, pending] = useFormAction(task ? updateTaskAction : addTaskAction, {
+        onStart: () => {
+            if(!task) return;
+
+            updateTask(task.id, {
+                title: values.title,
+                description: values.description,
+                dueDate: values.dueDate || null,
+                priority: Number(values.priority)
+            });
+            close();
+        },
+        onSuccess: (result) => {
+            if(task) return;
+
+            addTask(result.task);
+            close();
+        },
+        onError: () => {
+            if(task) updateTask(task.id, task);
+        }
+    });
 
     return(
         <ActionDialog 

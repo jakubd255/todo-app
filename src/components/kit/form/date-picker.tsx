@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils/cn";
-import { formatDate, getDateColor, parseDate, shiftDate, toDateString } from "@/lib/utils/date";
+import { getDateColor, getDateLabel, parseDate, shiftDate, toDateString } from "@/lib/utils/date";
 import { useState } from "react";
 import { Calendar as CalendarSelect } from "@/components/ui/calendar";
 import { Ban, Calendar as CalendarIcon, CalendarDays, ChevronDown, Sun } from "lucide-react";
@@ -57,7 +57,7 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
                 >
                     <span className={cn("flex gap-2 items-center", getDateColor(date, {variant: "text"}))}>
                         <CalendarIcon/> 
-                        {date ? formatDate(date) : "Select date"}
+                        {date ? getDateLabel(date) : "Select date"}
                     </span>
                     <ChevronDown/>
                 </Button>

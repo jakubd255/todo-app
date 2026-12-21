@@ -30,23 +30,22 @@ export default function ProjectSelect({modal, value, onValueChange}: Props) {
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className="justify-between gap-2"
+                    className="justify-between gap-2 w-50 shrink-0"
                 >
-                    {value === "" ? (
-                        <div className="flex gap-2 items-center">
-                            <inbox.icon className={inbox.colorClass}/>
-                            Inbox
-                        </div>
-                    ) : (
-                        <div className="flex gap-2 items-center">
-                            <Hash style={{color: chosen?.color}}/>
-                            {chosen?.name}
-                        </div>
-                    )}
+                    <span className="flex min-w-0 flex-1 items-center gap-2">
+                        {value === "" ? (
+                            <inbox.icon className={cn("shrink-0", inbox.colorClass)}/>
+                        ) : (
+                            <Hash className="shrink-0" style={{color: chosen?.color}}/>
+                        )}
+                        <span className="truncate">
+                            {value === "" ? "Inbox" : chosen?.name}
+                        </span>
+                    </span>
                     <ChevronDown className="h-4 w-4 opacity-50" />
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-50 p-0">
+            <PopoverContent align="start" className="w-75 p-0">
                 <Command>
                     <CommandInput
                         placeholder="Search project..."

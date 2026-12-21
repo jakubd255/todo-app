@@ -7,7 +7,7 @@ import { Hash } from "lucide-react";
 import { notFound } from "next/navigation";
 import { useEffect, useState } from "react";
 import ProjectTaskList from "../tasks/project-task-list";
-import ViewOptionsDropdownMenu from "../views/view-options-dropdown-menu";
+import ViewOptionsDropdownMenu from "./view-options-dropdown-menu";
 
 export default function ProjectView({id}: {id: string}) {
     const [showCompleted, setShowCompleted] = useState(false);

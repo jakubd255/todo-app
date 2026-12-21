@@ -1,4 +1,4 @@
-import ProjectView from "@/components/main/projects/project-view";
+import ProjectView from "@/components/main/views/project-view";
 
 interface Props {
     params: Promise<{id: string}>;

@@ -12,7 +12,7 @@ interface Props {
 }
 
 const isOpen = (task: Task) => !task.completedAt;
-const always = () => true;
+const isCompleted = (task: Task) => !!task.completedAt;
 
 export default function ProjectTaskList({projectId = "", showCompleted}: Props) {
     const {tasks, moveTaskUp, moveTaskDown} = useTasks();
@@ -21,16 +21,26 @@ export default function ProjectTaskList({projectId = "", showCompleted}: Props) 
         ? inboxTasks(tasks, showCompleted)
         : projectTasks(tasks, projectId, showCompleted);
 
-    const isVisible = showCompleted ? always : isOpen;
+    const openTasks = list.filter(isOpen);
+    const completedTasks = showCompleted ? list.filter(isCompleted) : [];
 
     return(
         <div className="flex flex-col gap-5 w-full">
             <TaskList
-                tasks={list}
-                onMoveUp={id => moveTaskUp(id, isVisible)}
-                onMoveDown={id => moveTaskDown(id, isVisible)}
+                tasks={openTasks}
+                onMoveUp={id => moveTaskUp(id, isOpen)}
+                onMoveDown={id => moveTaskDown(id, isOpen)}
             />
             <AddTask projectId={projectId}/>
+            {showCompleted && completedTasks.length > 0 && (
+                <TaskList
+                    title="Completed"
+                    tasks={completedTasks}
+                    onMoveUp={(id) => moveTaskUp(id, isCompleted)}
+                    onMoveDown={(id) => moveTaskDown(id, isCompleted)}
+                    hideEmpty
+                />
+            )}
         </div>
     );
 }

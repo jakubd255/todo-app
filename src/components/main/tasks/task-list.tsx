@@ -20,9 +20,6 @@ interface Props {
 }
 
 export default function TaskList({tasks, title, showProjects, hideDate, onMoveUp, onMoveDown, hideEmpty}: Props) {
-    if(!tasks.length && hideEmpty) return null;
-    if(!tasks.length) return(<EmptyTasksState/>);
-
     const {tasks: allTasks, addTask} = useTasks();
 
     const duplicateTask = useCallback(async (id: string) => {
@@ -38,6 +35,9 @@ export default function TaskList({tasks, title, showProjects, hideDate, onMoveUp
 
         addTask(result.task);
     }, [allTasks, addTask]);
+
+    if(!tasks.length && hideEmpty) return null;
+    if(!tasks.length) return(<EmptyTasksState/>);
     
     return(
         <section className="flex flex-col">
@@ -48,7 +48,8 @@ export default function TaskList({tasks, title, showProjects, hideDate, onMoveUp
             )}
             <div className="flex flex-col gap-2 w-full">
                 {tasks.map((task, index) => (
-                    <TaskCard task={task}
+                    <TaskCard
+                        task={task}
                         isFirst={index === 0}
                         isLast={index === tasks.length - 1}
                         onMoveUp={onMoveUp}

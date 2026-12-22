@@ -12,10 +12,12 @@ import { useProjects } from "@/components/providers/projects-provider";
 import { Project } from "@/db/schema/projects";
 import updateProjectAction from "@/actions/projects/update-project";
 import { positionAtEnd } from "@/lib/utils/position";
+import { useRouter } from "next/navigation";
 
 export default function ProjectFormDialog({project}: {project?: Project}) {
     const {close} = useDialogControl();
     const {addProject, updateProject, projects} = useProjects();
+    const router = useRouter();
 
     const {values, bind} = useFormValues({
         name: project?.name ?? "",
@@ -37,6 +39,7 @@ export default function ProjectFormDialog({project}: {project?: Project}) {
            
             addProject(result.project);
             close();
+            router.push(`/project/${result.project.id}`);
         },
         onError: () => {
             if(project) updateProject(project.id, project);

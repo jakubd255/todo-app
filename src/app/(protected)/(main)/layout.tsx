@@ -1,5 +1,6 @@
 import { ProjectsProvider } from "@/components/providers/projects-provider";
 import { TasksProvider } from "@/components/providers/tasks-provider";
+import { ViewOptionsProvider } from "@/components/providers/view-options-provider";
 import AppSidebar from "@/components/sidebar/app-sidebar";
 import SidebarShell from "@/components/sidebar/sidebar-shell";
 import { getProjectsByWorkspaceId } from "@/db/queries/projects";
@@ -19,11 +20,13 @@ export default async function MainLayout({children}: Readonly<{children: React.R
     return(
         <ProjectsProvider value={{projects}}>
             <TasksProvider value={{tasks}}>
-                <SidebarShell sidebar={<AppSidebar/>}>
-                    <div className="w-full max-w-250 mx-auto">
-                        {children}
-                    </div>
-                </SidebarShell>
+                <ViewOptionsProvider>
+                    <SidebarShell sidebar={<AppSidebar/>} showViewOptions>
+                        <div className="w-full max-w-250 mx-auto">
+                            {children}
+                        </div>
+                    </SidebarShell>
+                </ViewOptionsProvider>
             </TasksProvider>
         </ProjectsProvider>
     );

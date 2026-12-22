@@ -14,7 +14,7 @@ export default function AddTask({projectId, dueDate}: Props) {
         <DialogLauncher trigger={{
             text: "Add task", 
             icon: Plus, 
-            className: "mr-auto"
+            className: "mr-auto print:hidden"
         }}>
             <TaskFormDialog 
                 projectId={projectId} 

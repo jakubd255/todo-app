@@ -1,11 +1,13 @@
+import ViewOptionsMenu from "../main/views/view-options-menu";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar";
 
 interface Props {
     sidebar?: React.ReactNode;
     children: React.ReactNode;
+    showViewOptions?: boolean;
 }
 
-export default function SidebarShell({sidebar, children}: Props) {
+export default function SidebarShell({sidebar, children, showViewOptions}: Props) {
     return(
         <SidebarProvider>
             {sidebar}
@@ -13,7 +15,8 @@ export default function SidebarShell({sidebar, children}: Props) {
                 <main className="flex flex-col px-2 sm:px-4 my-10 mx-auto w-full">
                     {children}
                 </main>
-                <div className="fixed top-2 right-4">
+                <div className="fixed top-2 right-4 flex items-center gap-2 z-20 print:hidden">
+                    {showViewOptions && <ViewOptionsMenu/>}
                     <SidebarTrigger
                         className="size-9 backdrop-blur-sm"
                         variant="outline"

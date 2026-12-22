@@ -3,10 +3,10 @@
 import PageHeader from "@/components/main/views/page-header";
 import { useProjects } from "@/components/providers/projects-provider";
 import { formatPageTitle } from "@/lib/utils/title";
-import { Hash } from "lucide-react";
 import { notFound } from "next/navigation";
 import { useEffect } from "react";
 import ProjectTaskList from "../tasks/project-task-list";
+import ProjectIcon from "../projects/project-icon";
 
 export default function ProjectView({id}: {id: string}) {
     const {projects} = useProjects();
@@ -35,12 +35,7 @@ export default function ProjectView({id}: {id: string}) {
         <PageHeader 
             title={project.name}
             description={project.description}
-            icon={(
-                <Hash
-                    className="size-8"
-                    style={{color: project.color}}
-                />
-            )}
+            icon={<ProjectIcon project={project} className="size-8"/>}
         >
             <ProjectTaskList projectId={project.id}/>
         </PageHeader>

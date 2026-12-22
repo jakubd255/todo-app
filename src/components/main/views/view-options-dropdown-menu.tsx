@@ -1,10 +1,11 @@
 "use client";
 
 import ActionsMenu, { MenuEntry } from "@/components/kit/actions-menu";
-import { Eye, EyeOff, SquarePen, Trash2 } from "lucide-react";
+import { Eye, EyeOff, FileDown, SquarePen, Trash2 } from "lucide-react";
 import ProjectFormDialog from "../projects/project-form-dialog";
 import DeleteProjectDialog from "../projects/delete-project-dialog";
 import { Project } from "@/db/schema/projects";
+import ExportTasksDialog from "./export-tasks-dialog";
 
 interface Props {
     showCompleted: boolean;
@@ -18,6 +19,12 @@ export default function ViewOptionsDropdownMenu({showCompleted, onShowCompletedC
             label: showCompleted ? "Hide completed" : "Show completed",
             icon: showCompleted ? EyeOff : Eye,
             onSelect: () => onShowCompletedChange(!showCompleted)
+        },
+        {separator: true},
+        {
+            icon: FileDown,
+            label: "Download as JSON",
+            dialog: <ExportTasksDialog/>
         },
         ...(project ? [
             {separator: true as const},

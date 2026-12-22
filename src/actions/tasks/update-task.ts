@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTask } from "@/db/queries/tasks";
-import { getTaskPermission } from "@/lib/auth/task-access";
+import { canMoveTask, getTaskPermission } from "@/lib/auth/task-access";
 import { requireAuth } from "@/lib/auth/session";
 import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { parseFormData } from "@/lib/utils/form-data-parser";
@@ -20,6 +20,13 @@ export default async function updateTaskAction(_: unknown, data: FormData) {
     const task = await getTaskPermission(user.id, id, "task:update");
     if(!task) {
         return actionFailure().message("You don't have permission").build();
+    }
+    
+    if(task.projectId !== fields.projectId) {
+        const canMove = await canMoveTask(user.id, id, fields.projectId);
+        if(!canMove) {
+            return actionFailure().message("You don't have permission").build();
+        }
     }
 
     await updateTask(id, fields);

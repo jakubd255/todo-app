@@ -39,7 +39,8 @@ export default function TaskFormDialog({task, projectId = "", dueDate = ""}: Pro
                 title: values.title,
                 description: values.description,
                 dueDate: values.dueDate || null,
-                priority: Number(values.priority)
+                priority: Number(values.priority),
+                projectId: values.projectId || null
             }
 
             if(task) updateTask(task.id, data);
@@ -48,7 +49,6 @@ export default function TaskFormDialog({task, projectId = "", dueDate = ""}: Pro
                     ...data,
                     id: newId,
                     position,
-                    projectId: values.projectId || null,
                     createdAt: new Date(),
                     createdBy: null,
                     completedAt: null
@@ -73,9 +73,7 @@ export default function TaskFormDialog({task, projectId = "", dueDate = ""}: Pro
                 <TextField label="Title" {...bind("title")}/>
                 <TextareaField label="Description" {...bind("description")}/>
                 <div className="flex gap-2 w-full">
-                    {!task && (
-                        <ProjectSelectField label="Project" {...bind("projectId")}/>
-                    )}
+                    <ProjectSelectField label="Project" {...bind("projectId")}/>
                     <PriorityField label="Priority" {...bind("priority")}/>
                     <DatePickerField label="Date" {...bind("dueDate")}/>
                 </div>

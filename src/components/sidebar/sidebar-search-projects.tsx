@@ -4,8 +4,8 @@ import { useProjects } from "../providers/projects-provider";
 import { useMemo } from "react";
 import { searchProjects } from "@/lib/utils/search";
 import { CommandGroup } from "../ui/command";
-import { Hash } from "lucide-react";
 import SidebarSearchItem from "./sidebar-search-item";
+import ProjectIcon from "../main/projects/project-icon";
 
 interface Props {
     query: string;
@@ -25,7 +25,7 @@ export default function SidebarSearchProjects({query, onNavigate}: Props) {
                     key={project.id}
                     value={`${project.name} ${project.id}`}
                     href={`/projects/${project.id}`}
-                    icon={<Hash style={{color: project.color}}/>}
+                    icon={<ProjectIcon project={project}/>}
                     label={project.name}
                     onSelect={onNavigate}
                 />

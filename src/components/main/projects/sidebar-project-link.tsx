@@ -1,12 +1,12 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Hash } from "lucide-react";
 import ProjectDropdownMenu, { ProjectDropdownMenuProps } from "./project-dropdown-menu";
 import { projectTasks } from "@/lib/utils/task-filters";
 import { useState } from "react";
 import { useTasks } from "@/components/providers/tasks-provider";
 import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils/cn";
+import ProjectIcon from "./project-icon";
 
 export default function SidebarProjectLink(props: ProjectDropdownMenuProps) {
     const {project} = props;
@@ -24,7 +24,7 @@ export default function SidebarProjectLink(props: ProjectDropdownMenuProps) {
         <SidebarMenuItem className="group/project" data-menu-open={menuOpen || undefined}>
             <SidebarMenuButton isActive={pathname.startsWith(path)} asChild>
                 <Link href={path} onClick={() => setOpenMobile(false)}>
-                    <Hash style={{color: project.color}}/>
+                    <ProjectIcon project={project}/>
                     <span>
                         {project.name}
                     </span>

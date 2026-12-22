@@ -2,12 +2,12 @@
 
 import { useProjects } from "@/components/providers/projects-provider";
 import { useState } from "react";
-import { Check, ChevronDown, Hash, Inbox } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils/cn";
-import { MAIN_LISTS_BY_SLUG } from "@/lib/config/main-lists";
+import ProjectIcon from "@/components/main/projects/project-icon";
 
 interface Props {
     modal?: boolean;
@@ -21,8 +21,6 @@ export default function ProjectSelect({modal, value, onValueChange}: Props) {
 
     const chosen = projects.find((project) => project.id === value);
 
-    const inbox = MAIN_LISTS_BY_SLUG["inbox"]
-
     return(
         <Popover open={open} onOpenChange={setOpen} modal={modal}>
             <PopoverTrigger asChild>
@@ -33,11 +31,10 @@ export default function ProjectSelect({modal, value, onValueChange}: Props) {
                     className="justify-between gap-2 w-50 shrink-0"
                 >
                     <span className="flex min-w-0 flex-1 items-center gap-2">
-                        {value === "" ? (
-                            <inbox.icon className={cn("shrink-0", inbox.colorClass)}/>
-                        ) : (
-                            <Hash className="shrink-0" style={{color: chosen?.color}}/>
-                        )}
+                        <ProjectIcon
+                            project={chosen ?? null}
+                            className="shrink-0"
+                        />
                         <span className="truncate">
                             {value === "" ? "Inbox" : chosen?.name}
                         </span>
@@ -63,7 +60,7 @@ export default function ProjectSelect({modal, value, onValueChange}: Props) {
                                     setOpen(false);
                                 }}
                             >
-                                <inbox.icon className={inbox.colorClass}/>
+                                <ProjectIcon project={null}/>
                                 Inbox
                                 <Check className={cn("ml-auto", value === "" ? "opacity-100" : "opacity-0")}/>
                             </CommandItem>
@@ -76,7 +73,7 @@ export default function ProjectSelect({modal, value, onValueChange}: Props) {
                                         setOpen(false);
                                     }}
                                 >
-                                    <Hash style={{color: project.color}}/>
+                                    <ProjectIcon project={project}/>
                                     {project.name}
                                     <Check className={cn("ml-auto", value === project.id ? "opacity-100" : "opacity-0")}/>
                                 </CommandItem>

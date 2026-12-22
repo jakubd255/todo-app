@@ -3,8 +3,8 @@
 import { useProjects } from "@/components/providers/projects-provider";
 import { MAIN_LISTS_BY_SLUG } from "@/lib/config/main-lists";
 import { cn } from "@/lib/utils/cn";
-import { Hash } from "lucide-react";
 import Link from "next/link";
+import ProjectIcon from "../projects/project-icon";
 
 interface Props {
     projectId: string | null;
@@ -21,9 +21,7 @@ export default function TaskProjectBadge({projectId, disableLink}: Props) {
 
     const href = project ? `/project/${project.id}` : inbox.href;
     const label = project ? project.name : inbox.label;
-    const icon = project
-        ? <Hash className="size-3.5! shrink-0" style={{color: project.color}}/>
-        : <inbox.icon className={`size-3.5! shrink-0 ${inbox.colorClass}`}/>;
+    const icon = <ProjectIcon project={project ?? null} className="size-3.5! shrink-0"/>;
 
     const className = cn(
         "flex items-center gap-1 min-w-0 text-xs! text-muted-foreground",

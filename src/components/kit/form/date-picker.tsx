@@ -47,6 +47,8 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
         setOpen(false);
     }
 
+    const today = new Date();
+
     return(
         <Popover open={open} onOpenChange={setOpen} modal={modal}>
             <PopoverTrigger asChild>
@@ -69,21 +71,29 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
                     captionLayout="dropdown-months"
                     weekStartsOn={1}
                     onSelect={handleSetDate}
+                    disabled={{before: today}}
                 />
                 <Separator/>
                 <div className="flex flex-col p-2">
-                    {PRESETS.map(({label, icon: Icon, getDate}) => (
-                        <Button
-                            key={label}
-                            type="button"
-                            variant="ghost"
-                            className="justify-start gap-2"
-                            onClick={() => handleSetDate(getDate())}
-                        >
-                            <Icon />
-                            {label}
-                        </Button>
-                    ))}
+                    {PRESETS.map(({label, icon: Icon, getDate}) => {
+                        const date = getDate();
+                        const color = getDateColor(date, {variant: "text"});
+
+                        return(
+                            <Button
+                                key={label}
+                                type="button"
+                                variant="ghost"
+                                className={cn("justify-start gap-2", color)}
+                                onClick={() => handleSetDate(date)}
+                            >
+                                <Icon className={color}/>
+                                <span className={color}>
+                                    {label}
+                                </span>
+                            </Button>
+                        );
+                    })}
                 </div>
             </PopoverContent>
         </Popover>

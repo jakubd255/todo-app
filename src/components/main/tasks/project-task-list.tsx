@@ -5,17 +5,14 @@ import { inboxTasks, projectTasks } from "@/lib/utils/task-filters";
 import TaskList from "./task-list";
 import AddTask from "./add-task";
 import { Task } from "@/db/schema/tasks";
-
-interface Props {
-    projectId: string
-    showCompleted?: boolean;
-}
+import { useViewOptions } from "@/components/providers/view-options-provider";
 
 const isOpen = (task: Task) => !task.completedAt;
 const isCompleted = (task: Task) => !!task.completedAt;
 
-export default function ProjectTaskList({projectId = "", showCompleted}: Props) {
+export default function ProjectTaskList({projectId = ""}: {projectId: string}) {
     const {tasks, moveTaskUp, moveTaskDown} = useTasks();
+    const {showCompleted} = useViewOptions();
 
     const list = !projectId
         ? inboxTasks(tasks, showCompleted)

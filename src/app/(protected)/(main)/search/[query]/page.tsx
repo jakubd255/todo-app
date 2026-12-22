@@ -1,4 +1,4 @@
-import PageHeader from "@/components/kit/page-header";
+import PageHeader from "@/components/main/views/page-header";
 import SearchTaskList from "@/components/main/tasks/search-task-list";
 
 interface Props {

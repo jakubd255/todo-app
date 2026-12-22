@@ -12,7 +12,9 @@ export const WORKSPACE_PERMISSIONS = [
     "task:update:own",
     "task:delete",
     "task:delete:own",
-    "task:reorder"
+    "task:reorder",
+    "task:move",
+    "task:move:own"
 ] as const;
 
 export type WorkspaceRole = WorkspaceMember["role"];
@@ -27,7 +29,8 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, WorkspacePermissi
         "task:create",
         "task:update",
         "task:delete:own",
-        "task:reorder"
+        "task:reorder",
+        "task:move:own"
     ],
     OWNER: [...WORKSPACE_PERMISSIONS]
 }
@@ -37,7 +40,7 @@ export const hasWorkspacePermission = (role: WorkspaceRole, permission: Workspac
 }
 
 export type ProjectResourcePermission = "project:create" | "project:update" | "project:delete" | "project:reorder";
-export type TaskResourcePermission = "task:create" | "task:update" | "task:delete" | "task:reorder";
+export type TaskResourcePermission = "task:create" | "task:update" | "task:delete" | "task:reorder" | "task:move";
 
 export const canOnResource = (
     role: WorkspaceRole,

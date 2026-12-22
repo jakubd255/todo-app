@@ -31,5 +31,6 @@ export const updateTaskSchema = z.object({
     title,
     description,
     priority,
-    dueDate
+    dueDate,
+    projectId: z.string().transform(emptyToNull)
 });

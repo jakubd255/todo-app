@@ -11,20 +11,29 @@ export type ViewKey =
     | "completed"
     | null;
 
-export const getViewKeyFromPathname = (pathname: string): ViewKey => {
+export type ViewInfo = {
+    key: ViewKey;
+    projectId: string | null;
+}
+
+export const getViewInfoFromPathname = (pathname: string): ViewInfo => {
     const projectMatch = pathname.match(/^\/project\/([^/]+)$/);
-    if (projectMatch) return `project:${projectMatch[1]}`;
+    if(projectMatch) {
+        const projectId = projectMatch[1];
+        return {key: `project:${projectId}`, projectId};
+    }
 
-    if (pathname === "/inbox") return "inbox";
-    if (pathname === "/today") return "today";
-    if (pathname === "/upcoming") return "upcoming";
-    if (pathname === "/completed") return "completed";
+    if(pathname === "/inbox") return {key: "inbox", projectId: null};
+    if(pathname === "/today") return {key: "today", projectId: null};
+    if(pathname === "/upcoming") return {key: "upcoming", projectId: null};
+    if(pathname === "/completed") return {key: "completed", projectId: null};
 
-    return null;
+    return {key: null, projectId: null};
 }
 
 type ViewOptionsContextValue = {
     viewKey: ViewKey;
+    projectId: string | null;
     showCompleted: boolean;
     setShowCompleted: (value: boolean) => void;
     toggleShowCompleted: () => void;
@@ -34,7 +43,7 @@ const ViewOptionsContext = createContext<ViewOptionsContextValue | undefined>(un
 
 export function ViewOptionsProvider({children}: {children: React.ReactNode}) {
     const pathname = usePathname();
-    const viewKey = useMemo(() => getViewKeyFromPathname(pathname), [pathname]);
+    const {key: viewKey, projectId} = useMemo(() => getViewInfoFromPathname(pathname), [pathname])
 
     const [byView, setByView] = useState<Record<string, boolean>>({});
 
@@ -56,11 +65,12 @@ export function ViewOptionsProvider({children}: {children: React.ReactNode}) {
     const contextValue = useMemo(
         () => ({
             viewKey,
+            projectId,
             showCompleted,
             setShowCompleted,
             toggleShowCompleted
         }),
-        [viewKey, showCompleted, setShowCompleted, toggleShowCompleted]
+        [viewKey, projectId, showCompleted, setShowCompleted, toggleShowCompleted]
     );
 
     return (

@@ -1,4 +1,4 @@
-import { isBefore, isToday, isTomorrow } from "date-fns"
+import { differenceInCalendarDays, isAfter, isBefore, isToday, isTomorrow, startOfDay } from "date-fns"
 
 const pad = (n: number, len = 2) => String(n).padStart(len, "0");
 
@@ -46,6 +46,7 @@ interface DateColors {
     overdue: string;
     today: string;
     tomorrow: string;
+    nextWeek: string;
     upcoming: string;
 }
 
@@ -53,6 +54,7 @@ const textColors: DateColors = {
     overdue: "text-destructive",
     today: "text-green-400",
     tomorrow: "text-amber-400",
+    nextWeek: "text-violet-400",
     upcoming: "text-muted-foreground"
 }
 
@@ -60,7 +62,8 @@ const badgeColors: DateColors = {
     overdue: "bg-destructive/10 text-destructive border-destructive/20",
     today: "bg-green-500/10 text-green-400 border-green-500/20",
     tomorrow: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    upcoming: "bg-muted text-muted-foreground border-border",
+    nextWeek: "bg-violet-500/10 text-violet-400 border-violet-500/20",
+    upcoming: "bg-muted text-muted-foreground border-border"
 }
 
 export const getDateColor = (
@@ -69,18 +72,21 @@ export const getDateColor = (
 ) => {
     const {variant = "text", colors = {}} = options;
     const baseColors = variant === "badge" ? badgeColors : textColors;
-    const mergedColors: DateColors = { ...baseColors, ...colors };
+    const mergedColors: DateColors = {...baseColors, ...colors};
 
     if(!date) return "";
-    if(isToday(date)) return mergedColors.today;
-    if(isBefore(date, new Date())) return mergedColors.overdue;
-    if(isTomorrow(date)) return mergedColors.tomorrow;
+
+    const days = differenceInCalendarDays(date, new Date());
+
+    if(days < 0) return mergedColors.overdue;
+    if(days === 0) return mergedColors.today;
+    if(days === 1) return mergedColors.tomorrow;
+    if(days <= 7) return mergedColors.nextWeek;
     return mergedColors.upcoming;
 }
 
 export const getDateLabel = (date: Date) => {
     if(isToday(date)) return "Today";
     if(isTomorrow(date)) return "Tomorrow";
-    //if(isBefore(date, new Date())) return
     return formatDate(date);
 }

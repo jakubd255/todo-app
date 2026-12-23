@@ -7,6 +7,10 @@ import { Label } from "../../ui/label";
 import PasswordInput from "./password-input";
 import SelectInput, { SelectInputProps } from "./select-input";
 import { Textarea } from "@/components/ui/textarea";
+import ColorSelect, { ColorSelectProps } from "./color-select";
+import DatePicker from "./date-picker";
+import ProjectSelect from "./project-select";
+import PrioritySelect, { PrioritySelectProps } from "./priority-select";
 
 interface FieldProps {
     name: string;
@@ -119,6 +123,52 @@ export function SelectField({name, label, errors, description, ...select}: Base 
     return(
         <Field name={name} label={label} errors={errors} description={description}>
             <SelectInput name={name} {...select}/>
+        </Field>
+    );
+}
+
+export function ColorField({name, label, errors, description, ...select}: Base & Omit<ColorSelectProps, "name" | "id">) {
+    return(
+        <Field name={name} label={label} errors={errors} description={description}>
+            <ColorSelect name={name} {...select}/>
+        </Field>
+    );
+}
+
+export function PriorityField({name, label, errors, description, ...select}: Base & Omit<PrioritySelectProps, "name" | "id">) {
+    return(
+        <Field name={name} label={label} errors={errors} description={description}>
+            <PrioritySelect name={name} {...select}/>
+        </Field>
+    );
+}
+
+type DatePickerProps = React.ComponentProps<typeof DatePicker>;
+
+export function DatePickerField({name, label, errors, description, value = "", onValueChange, ...props}: Base & DatePickerProps) {
+    return(
+        <Field name={name} label={label} errors={errors} description={description}>
+            <input type="hidden" name={name} value={value}/>
+            <DatePicker
+                value={value}
+                onValueChange={v => onValueChange(v)}
+                {...props}
+            />
+        </Field>
+    );
+}
+
+type ProjectSelectProps = React.ComponentProps<typeof ProjectSelect>;
+
+export function ProjectSelectField({name, label, errors, description, value = "", onValueChange, ...props}: Base & ProjectSelectProps) {
+    return(
+        <Field name={name} label={label} errors={errors} description={description}>
+            <input type="hidden" name={name} value={value}/>
+            <ProjectSelect
+                value={value}
+                onValueChange={v => onValueChange(v)}
+                {...props}
+            />
         </Field>
     );
 }

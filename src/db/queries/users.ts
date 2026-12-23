@@ -11,6 +11,7 @@ import { Executor, first, newId, pageOf } from "../utils/helpers";
 import { deleteVerificationTokensByUserId } from "./tokens";
 import { DbConstraintError } from "../utils/errors";
 import { CONSTRAINTS } from "../utils/errors/constraints";
+import { createPersonalWorkspace } from "./workspaces";
 
 export const createUser = async (data: UserCreate, exec: Executor = db) => {
     const id = newId();
@@ -37,6 +38,7 @@ export const createUserAggregate = async (name: string, email: string, rawPasswo
     return await db.transaction(async tx => {
         const user = await createUser({name, email, rawPassword}, tx);
         await deleteVerificationTokensByUserId(user.id, tx);
+        await createPersonalWorkspace(user.id, tx);
         return user;
     });
 }

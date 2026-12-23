@@ -5,6 +5,9 @@ import { sessions } from "./sessions";
 import { tokens } from "./tokens";
 import { accounts } from "./accounts";
 import { auditLogs } from "./audit-logs";
+import { workspaceMembers } from "./workspace-members";
+import { projects } from "./projects";
+import { tasks } from "./tasks";
 
 export const users = pgTable("users", {
     id: text().primaryKey().notNull(),
@@ -27,13 +30,6 @@ export type UserUpdate = Partial<Omit<UserCreate, "id" | "createdAt">>;
 export interface UserProfile {
     id: string;
     name: string;
-    email: string;
-    pendingEmail?: string | null;
-}
-
-export interface UserProfile {
-    id: string;
-    name: string;
     bio?: string | null;
     profileImage?: string | null;
     email: string;
@@ -44,5 +40,8 @@ export const usersRelations = relations(users, ({many}) => ({
     sessions: many(sessions),
     tokens: many(tokens),
     accounts: many(accounts),
-    auditLogs: many(auditLogs)
+    auditLogs: many(auditLogs),
+    workspaceMembers: many(workspaceMembers),
+    projects: many(projects),
+    tasks: many(tasks)
 }));

@@ -1,5 +1,6 @@
 import { createOAuthAccount, getUserByOAuthAccount } from "@/db/queries/accounts";
 import { createUser, getUserByEmail, updateUser } from "@/db/queries/users";
+import { createPersonalWorkspace } from "@/db/queries/workspaces";
 import { OAuthProvider } from "@/db/schema/accounts";
 import { Session } from "lucia";
 
@@ -40,6 +41,7 @@ export async function handleOAuthLoginOrRegister(params: HandleOAuthParams): Pro
 		});
 
 		await createOAuthAccount(user.id, provider, providerUserId, email);
+		await createPersonalWorkspace(user.id);
 		return user.id;
 	}
 	else if(!existingUser.verified) {

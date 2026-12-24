@@ -21,7 +21,7 @@ export const tasks = pgTable("tasks", {
 ]);
 
 export type Task = typeof tasks.$inferSelect;
-export type TaskCreate = Omit<typeof tasks.$inferInsert, "id" | "createdAt">;
+export type TaskCreate = Omit<typeof tasks.$inferInsert, "createdAt">;
 export type TaskUpdate = Partial<Pick<TaskCreate, "title" | "description" | "priority" | "dueDate">>;
 
 export const tasksRelations = relations(tasks, ({one}) => ({

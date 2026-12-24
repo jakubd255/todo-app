@@ -11,12 +11,15 @@ const PUBLIC_PREFIXES = [
     "/forbidden"
 ];
 
+const REDIRECTS = [
+    {source: "/", destination: "/today"}
+];
+
 export const proxy = (request: NextRequest) => {
     const {pathname, search} = request.nextUrl;
 
     const isExactPublic = PUBLIC_ROUTES.includes(pathname);
     const isPrefixPublic = PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-
     const sessionId = request.cookies.get("auth_session")?.value;
 
     if(!isExactPublic && !isPrefixPublic && !sessionId) {
@@ -28,6 +31,11 @@ export const proxy = (request: NextRequest) => {
         }
         
         return NextResponse.redirect(loginUrl);
+    }
+
+    const redirect = REDIRECTS.find(route => route.source === pathname);
+    if(redirect) {
+        return NextResponse.redirect(new URL(redirect.destination, request.url));
     }
 
     return NextResponse.next();

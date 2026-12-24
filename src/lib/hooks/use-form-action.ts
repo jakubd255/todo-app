@@ -11,7 +11,7 @@ export function useFormAction<ActionResponse extends ActionResult>(
     }
 ) {
     return useActionState(async (prevState: any, formData: FormData) => {
-        options?.onStart?.();
+        setTimeout(() => options?.onStart?.(), 0);
         
         let result: ActionResponse;
 

@@ -2,7 +2,7 @@ import AuthFormNavigate from "@/components/auth/auth-form-navigate";
 import ContinueWithProviders from "@/components/auth/continue-with-providers";
 import RegisterForm from "@/components/auth/register-form";
 import SeparatorWithText from "@/components/ui/separator-with-text";
-import { APP_TITLE } from "@/lib/constants";
+import { APP_TITLE } from "@/lib/utils/title";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

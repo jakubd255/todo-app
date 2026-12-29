@@ -3,16 +3,19 @@
 import ActionDialog from "@/components/kit/action-dialog";
 import { useDialogControl } from "@/components/kit/dialog-launcher";
 import { useTasks } from "@/components/providers/tasks-provider";
-import { useViewOptions } from "@/components/providers/view-options-provider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { exportTasksJson } from "@/lib/utils/export-tasks";
 import { useState } from "react";
 
-export default function ExportTasksDialog() {
+interface Props {
+    projectId?: string | null;
+    showCompleted?: boolean;
+}
+
+export default function ExportTasksDialog({projectId, showCompleted = false}: Props) {
     const {close} = useDialogControl();
     const {tasks} = useTasks();
-    const {viewKey, projectId, showCompleted} = useViewOptions();
     const [includeCompleted, setIncludeCompleted] = useState(showCompleted);
 
     const handleExport = () => {
@@ -24,7 +27,7 @@ export default function ExportTasksDialog() {
             ? scoped
             : scoped.filter((t) => !t.completedAt);
 
-        exportTasksJson(toExport, viewKey ?? "inbox");
+        exportTasksJson(toExport, projectId ?? "inbox");
         close();
     }
     

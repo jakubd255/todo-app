@@ -1,6 +1,5 @@
 "use client";
 
-import moveTaskAction from "@/actions/tasks/move-task";
 import { Task } from "@/db/schema/tasks";
 import useOrderedList from "@/lib/hooks/use-ordered-list";
 import { createContext, useContext, useMemo } from "react";
@@ -9,7 +8,7 @@ interface ContextValueType {
     tasks: Task[];
 }
 
-type MoveTask = (id: string, isVisible?: (task: Task) => boolean) => void;
+type MoveTask = (id: string, isVisible?: (task: Task) => boolean) => string | null;
 
 type ContextType = {
     tasks: Task[];
@@ -20,6 +19,7 @@ type ContextType = {
     deleteTasksByProject: (projectId: string) => void;
     moveTaskUp: MoveTask;
     moveTaskDown: MoveTask;
+    setTaskPosition: (id: string, position: string, expected?: string) => boolean;
 }
 
 const TasksContext = createContext<ContextType | undefined>(undefined);
@@ -27,7 +27,7 @@ const TasksContext = createContext<ContextType | undefined>(undefined);
 const taskGroup = (task: Task) => task.projectId ?? "inbox";
 
 export const TasksProvider = ({children, value}: React.PropsWithChildren<{value: ContextValueType}>) => {
-    const {items, add, addMany, update, remove, removeWhere, moveUp, moveDown} = useOrderedList(value.tasks, moveTaskAction, taskGroup);
+    const {items, add, addMany, update, remove, removeWhere, moveUp, moveDown, setPosition} = useOrderedList(value.tasks, taskGroup);
 
     const contextValue = useMemo(() => ({
         tasks: items,
@@ -37,8 +37,9 @@ export const TasksProvider = ({children, value}: React.PropsWithChildren<{value:
         deleteTask: remove,
         deleteTasksByProject: (projectId: string) => removeWhere(t => t.projectId === projectId),
         moveTaskUp: moveUp,
-        moveTaskDown: moveDown
-    }), [items, add, update, remove, moveUp, moveDown]);
+        moveTaskDown: moveDown,
+        setTaskPosition: setPosition
+    }), [items, add, update, remove, moveUp, moveDown, setPosition]);
     
     return(
         <TasksContext.Provider value={contextValue}>

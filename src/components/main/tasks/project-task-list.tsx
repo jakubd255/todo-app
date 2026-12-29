@@ -11,7 +11,7 @@ const isOpen = (task: Task) => !task.completedAt;
 const isCompleted = (task: Task) => !!task.completedAt;
 
 export default function ProjectTaskList({projectId = ""}: {projectId: string}) {
-    const {tasks, moveTaskUp, moveTaskDown} = useTasks();
+    const {tasks} = useTasks();
     const {showCompleted} = useViewOptions();
 
     const list = !projectId
@@ -23,20 +23,10 @@ export default function ProjectTaskList({projectId = ""}: {projectId: string}) {
 
     return(
         <div className="flex flex-col gap-5 w-full">
-            <TaskList
-                tasks={openTasks}
-                onMoveUp={id => moveTaskUp(id, isOpen)}
-                onMoveDown={id => moveTaskDown(id, isOpen)}
-            />
+            <TaskList tasks={openTasks} movable/>
             <AddTask projectId={projectId}/>
             {showCompleted && completedTasks.length > 0 && (
-                <TaskList
-                    title="Completed"
-                    tasks={completedTasks}
-                    onMoveUp={(id) => moveTaskUp(id, isCompleted)}
-                    onMoveDown={(id) => moveTaskDown(id, isCompleted)}
-                    hideEmpty
-                />
+                <TaskList title="Completed" tasks={completedTasks} hideEmpty/>
             )}
         </div>
     );

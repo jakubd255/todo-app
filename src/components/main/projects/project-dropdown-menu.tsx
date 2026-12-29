@@ -1,38 +1,44 @@
 "use client";
 
 import { Project } from "@/db/schema/projects";
-import { CopyPlus, MoreHorizontal, MoveDown, MoveUp, SquarePen, Trash2 } from "lucide-react";
+import { CopyPlus, FileDown, MoreHorizontal, MoveDown, MoveUp, SquarePen, Trash2 } from "lucide-react";
 import ProjectFormDialog from "./project-form-dialog";
 import DeleteProjectDialog from "./delete-project-dialog";
-import { memo } from "react";
 import { cn } from "@/lib/utils/cn";
 import ActionsMenu, { MenuEntry } from "@/components/kit/actions-menu";
 import { SidebarMenuAction } from "@/components/ui/sidebar";
+import ExportTasksDialog from "../views/export-tasks-dialog";
+import useProjectActions from "@/lib/hooks/use-project-actions";
 
 export interface ProjectDropdownMenuProps {
     project: Project;
     isFirst: boolean;
     isLast: boolean;
-    onMoveUp: (id: string) => void;
-    onMoveDown: (id: string) => void;
-    onDuplicate: (id: string) => void;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
 }
 
-export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMoveUp, onMoveDown, onDuplicate, open, onOpenChange}: ProjectDropdownMenuProps) {
+export default function ProjectDropdownMenu({project, isFirst, isLast, open, onOpenChange}: ProjectDropdownMenuProps) {
+    const {moveProjectUp, moveProjectDown, duplicateProject} = useProjectActions();
+    
     const entries: MenuEntry[] = [
         {
             icon: MoveUp,
             label: "Move project up",
-            onSelect: () => onMoveUp(project.id),
+            onSelect: () => moveProjectUp(project),
             disabled: isFirst
         },
         {
             icon: MoveDown,
             label: "Move project down",
-            onSelect: () => onMoveDown(project.id),
+            onSelect: () => moveProjectDown(project),
             disabled: isLast
+        },
+        {separator: true},
+        {
+            icon: FileDown,
+            label: "Download as JSON",
+            dialog: <ExportTasksDialog projectId={project?.id}/>
         },
         {separator: true},
         {
@@ -43,7 +49,7 @@ export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMo
         {
             icon: CopyPlus,
             label: "Duplicate project",
-            onSelect: () => onDuplicate(project.id)
+            onSelect: () => duplicateProject(project)
         },
         {
             icon: Trash2,
@@ -72,4 +78,4 @@ export default memo(function ProjectDropdownMenu({project, isFirst, isLast, onMo
             bare
         />
     );
-});
+}

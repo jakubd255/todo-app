@@ -6,29 +6,32 @@ import { MoveDown, MoveUp, SquarePen, Trash2, CopyPlus } from "lucide-react";
 import DeleteTaskDialog from "./delete-task-dialog";
 import TaskFormDialog from "./task-form-dialog";
 import { cn } from "@/lib/utils/cn";
+import useTaskActions from "@/lib/hooks/use-task-actions";
+
+const isOpen = (task: Task) => !task.completedAt;
 
 export interface TaskDropdownMenuProps {
     task: Task;
     isFirst: boolean;
     isLast: boolean;
-    onMoveUp?: (id: string) => void;
-    onMoveDown?: (id: string) => void;
-    onDuplicate: (id: string) => void;
+    movable?: boolean;
 }
 
-export default function TaskDropdownMenu({task, isFirst, isLast, onMoveUp, onMoveDown, onDuplicate}: TaskDropdownMenuProps) {    
-    const entries: MenuEntry[] = [
+export default function TaskDropdownMenu({task, isFirst, isLast, movable}: TaskDropdownMenuProps) {
+    const {moveTaskUp, moveTaskDown, duplicateTask} = useTaskActions();
+    
+    const entries: MenuEntry[] = !task.completedAt ? [
         {
             icon: MoveUp,
             label: "Move task up",
-            onSelect: () => onMoveUp?.(task.id),
-            disabled: isFirst || !onMoveUp
+            onSelect: () => moveTaskUp(task, isOpen),
+            disabled: isFirst || !movable
         },
         {
             icon: MoveDown,
             label: "Move task down",
-            onSelect: () => onMoveDown?.(task.id),
-            disabled: isLast || !onMoveDown
+            onSelect: () => moveTaskDown(task, isOpen),
+            disabled: isLast || !movable
         },
         {separator: true},
         {
@@ -39,8 +42,15 @@ export default function TaskDropdownMenu({task, isFirst, isLast, onMoveUp, onMov
         {
             icon: CopyPlus,
             label: "Duplicate task",
-            onSelect: () => onDuplicate(task.id)
+            onSelect: () => duplicateTask(task)
         },
+        {
+            icon: Trash2,
+            label: "Delete task",
+            destructive: true,
+            dialog: <DeleteTaskDialog task={task}/>
+        }
+    ] : [
         {
             icon: Trash2,
             label: "Delete task",

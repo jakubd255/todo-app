@@ -24,7 +24,12 @@ export default function ViewOptionsDropdownMenu({showCompleted, onShowCompletedC
         {
             icon: FileDown,
             label: "Download as JSON",
-            dialog: <ExportTasksDialog/>
+            dialog: (
+                <ExportTasksDialog
+                    projectId={project?.id}
+                    showCompleted={showCompleted}
+                />
+            )
         },
         ...(project ? [
             {separator: true as const},

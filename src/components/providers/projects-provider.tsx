@@ -1,6 +1,5 @@
 "use client";
 
-import moveProjectAction from "@/actions/projects/move-project";
 import { Project } from "@/db/schema/projects";
 import useOrderedList from "@/lib/hooks/use-ordered-list";
 import { createContext, useContext, useMemo } from "react";
@@ -14,14 +13,15 @@ type ContextType = {
     addProject: (project: Project) => void;
     updateProject: (id: string, patch: Partial<Project>) => void;
     deleteProject: (id: string) => void;
-    moveProjectUp: (id: string) => void;
-    moveProjectDown: (id: string) => void;
+    moveProjectUp: (id: string) => string | null;
+    moveProjectDown: (id: string) => string | null;
+    setProjectPosition: (id: string, position: string, expected?: string) => boolean;
 };
 
 const ProjectsContext = createContext<ContextType | undefined>(undefined);
 
 export const ProjectsProvider = ({children, value}: React.PropsWithChildren<{value: ContextValueType}>) => {
-    const {items, add, update, remove, moveUp, moveDown} = useOrderedList(value.projects, moveProjectAction);
+    const {items, add, update, remove, moveUp, moveDown, setPosition} = useOrderedList(value.projects);
 
     const contextValue = useMemo(() => ({
         projects: items,
@@ -29,8 +29,9 @@ export const ProjectsProvider = ({children, value}: React.PropsWithChildren<{val
         updateProject: update,
         deleteProject: remove,
         moveProjectUp: moveUp,
-        moveProjectDown: moveDown
-    }), [items, add, update, remove, moveUp, moveDown]);
+        moveProjectDown: moveDown,
+        setProjectPosition: setPosition
+    }), [items, add, update, remove, moveUp, moveDown, setPosition]);
     
     return(
         <ProjectsContext.Provider value={contextValue}>

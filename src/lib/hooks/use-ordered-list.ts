@@ -1,13 +1,12 @@
 import { useCallback, useRef, useState } from "react";
 import { comparePosition, moveItem, Positioned } from "../utils/position";
 
-type MoveAction = (id: string, position: string) => Promise<{success: boolean}>;
+//type MoveAction = (id: string, position: string) => Promise<{success: boolean}>;
 
 const defaultGroup = () => "";
 
 export default function useOrderedList<T extends Positioned>(
     initial: T[],
-    persistMove: MoveAction,
     groupKey: (item: T) => string = defaultGroup
 ) {
     const [items, setItems] = useState(() => [...initial].sort(comparePosition));
@@ -46,32 +45,37 @@ export default function useOrderedList<T extends Positioned>(
         return ref.current.filter(i => groupKey(i) === key);
     }, [groupKey]);
 
-    const move = useCallback(async (id: string, toIndex: number) => {
+    const setPosition = useCallback((id: string, position: string, expected?: string) => {
+        const item = ref.current.find(i => i.id === id);
+        if(!item || (expected !== undefined && item.position !== expected)) return false;
+
+        update(id, {position} as Partial<T>);
+        return true;
+    }, [update]);
+
+    const move = useCallback((id: string, toIndex: number) => {
         const result = moveItem(siblingsOf(id), id, toIndex);
-        if(!result) return;
+        if(!result) return null;
 
-        const snapshot = ref.current;
-        commit(snapshot.map(i => (i.id === id ? {...i, position: result.position} : i)));
-
-        const response = await persistMove(id, result.position);
-        if(!response.success) commit(snapshot);
-    }, [siblingsOf, commit, persistMove]);
+        setPosition(id, result.position);
+        return result.position;
+    }, [siblingsOf, setPosition]);
 
     const step = useCallback((id: string, direction: 1 | -1, isVisible: (item: T) => boolean = () => true) => {
         const siblings = siblingsOf(id);
         const from = siblings.findIndex(item => item.id === id);
-        if(from === -1) return;
+        if(from === -1) return null;
 
         let to = from + direction;
         while(siblings[to] && !isVisible(siblings[to])) to += direction;
-        if(!siblings[to]) return;
+        if(!siblings[to]) return null;
 
-        move(id, to);
+        return move(id, to);
     }, [siblingsOf, move]);
 
     const moveUp = useCallback((id: string, isVisible?: (item: T) => boolean) => step(id, -1, isVisible), [step]);
 
     const moveDown = useCallback((id: string, isVisible?: (item: T) => boolean) => step(id, 1, isVisible), [step]);
 
-    return {items, add, addMany, update, remove, removeWhere, move, moveUp, moveDown}
+    return {items, add, addMany, update, remove, removeWhere, setPosition, move, moveUp, moveDown}
 }

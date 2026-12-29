@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, isAfter, isBefore, isToday, isTomorrow, startOfDay } from "date-fns"
+import { differenceInCalendarDays, isAfter, isBefore, isToday, isTomorrow, isYesterday, startOfDay } from "date-fns"
 
 const pad = (n: number, len = 2) => String(n).padStart(len, "0");
 
@@ -86,6 +86,7 @@ export const getDateColor = (
 }
 
 export const getDateLabel = (date: Date) => {
+    if(isYesterday(date)) return "Yesterday";
     if(isToday(date)) return "Today";
     if(isTomorrow(date)) return "Tomorrow";
     return formatDate(date);

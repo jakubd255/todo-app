@@ -8,6 +8,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils/cn";
 import ProjectIcon from "@/components/main/projects/project-icon";
+import ProjectList from "./project-list";
 
 interface Props {
     modal?: boolean;
@@ -43,44 +44,13 @@ export default function ProjectSelect({modal, value, onValueChange}: Props) {
                 </Button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-75 p-0">
-                <Command>
-                    <CommandInput
-                        placeholder="Search project..."
-                        className="h-9"
-                    />
-                    <CommandList>
-                        <CommandEmpty>
-                            No project found.
-                        </CommandEmpty>
-                        <CommandGroup>
-                            <CommandItem
-                                value="inbox"
-                                onSelect={() => {
-                                    onValueChange("");
-                                    setOpen(false);
-                                }}
-                            >
-                                <ProjectIcon project={null}/>
-                                Inbox
-                                <Check className={cn("ml-auto", value === "" ? "opacity-100" : "opacity-0")}/>
-                            </CommandItem>
-                            {projects.map((project) => (
-                                <CommandItem
-                                    key={project.id}
-                                    value={project.id}
-                                    onSelect={(currentValue: string) => {
-                                        onValueChange(currentValue);
-                                        setOpen(false);
-                                    }}
-                                >
-                                    <ProjectIcon project={project}/>
-                                    {project.name}
-                                    <Check className={cn("ml-auto", value === project.id ? "opacity-100" : "opacity-0")}/>
-                                </CommandItem>
-                            ))}
-                        </CommandGroup>
-                    </CommandList>
-                </Command>
+                <ProjectList
+                    value={value}
+                    onSelect={(projectId) => {
+                        onValueChange(projectId);
+                        setOpen(false);
+                    }}
+                />
             </PopoverContent>
         </Popover>
     );

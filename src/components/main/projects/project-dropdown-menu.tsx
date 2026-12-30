@@ -24,13 +24,13 @@ export default function ProjectDropdownMenu({project, isFirst, isLast, open, onO
     const entries: MenuEntry[] = [
         {
             icon: MoveUp,
-            label: "Move project up",
+            label: "Move up",
             onSelect: () => moveProjectUp(project),
             disabled: isFirst
         },
         {
             icon: MoveDown,
-            label: "Move project down",
+            label: "Move down",
             onSelect: () => moveProjectDown(project),
             disabled: isLast
         },
@@ -43,17 +43,17 @@ export default function ProjectDropdownMenu({project, isFirst, isLast, open, onO
         {separator: true},
         {
             icon: SquarePen,
-            label: "Edit project",
+            label: "Edit",
             dialog: <ProjectFormDialog project={project}/>
         },
         {
             icon: CopyPlus,
-            label: "Duplicate project",
+            label: "Duplicate",
             onSelect: () => duplicateProject(project)
         },
         {
             icon: Trash2,
-            label: "Delete project",
+            label: "Delete",
             destructive: true,
             dialog: <DeleteProjectDialog project={project}/>
         }

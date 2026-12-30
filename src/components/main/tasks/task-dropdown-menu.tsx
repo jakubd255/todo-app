@@ -7,6 +7,7 @@ import DeleteTaskDialog from "./delete-task-dialog";
 import TaskFormDialog from "./task-form-dialog";
 import { cn } from "@/lib/utils/cn";
 import useTaskActions from "@/lib/hooks/use-task-actions";
+import { MoveToProject, QuickDate, QuickPriority } from "./task-quick-actions";
 
 const isOpen = (task: Task) => !task.completedAt;
 
@@ -18,42 +19,74 @@ export interface TaskDropdownMenuProps {
 }
 
 export default function TaskDropdownMenu({task, isFirst, isLast, movable}: TaskDropdownMenuProps) {
-    const {moveTaskUp, moveTaskDown, duplicateTask} = useTaskActions();
+    const {moveTaskUp, moveTaskDown, duplicateTask, updateTaskDate, updateTaskPriority, updateTaskProject} = useTaskActions();
     
     const entries: MenuEntry[] = !task.completedAt ? [
         {
             icon: MoveUp,
-            label: "Move task up",
+            label: "Move up",
             onSelect: () => moveTaskUp(task, isOpen),
             disabled: isFirst || !movable
         },
         {
             icon: MoveDown,
-            label: "Move task down",
+            label: "Move down",
             onSelect: () => moveTaskDown(task, isOpen),
             disabled: isLast || !movable
         },
         {separator: true},
         {
             icon: SquarePen,
-            label: "Edit task",
+            label: "Edit",
             dialog: <TaskFormDialog task={task}/>
+        },
+        {separator: true},
+        {
+            key: "date",
+            render: (close) => (
+                <QuickDate
+                    task={task}
+                    onUpdate={({dueDate}) => {updateTaskDate(task, dueDate ?? null)}}
+                    close={close}
+                />
+            )
+        },
+        {
+            key: "priority",
+            render: () => (
+                <QuickPriority
+                    task={task}
+                    onUpdate={({priority}) => updateTaskPriority(task, priority ?? 4)}
+                />
+            )
+        },
+        {separator: true},
+        {
+            key: "project",
+            render: (close) => (
+                <MoveToProject
+                    task={task}
+                    onUpdate={({projectId}) => updateTaskProject(task, projectId ?? null)}
+                    close={close}
+                />
+            )
         },
         {
             icon: CopyPlus,
-            label: "Duplicate task",
+            label: "Duplicate",
             onSelect: () => duplicateTask(task)
         },
+        {separator: true},
         {
             icon: Trash2,
-            label: "Delete task",
+            label: "Delete",
             destructive: true,
             dialog: <DeleteTaskDialog task={task}/>
         }
     ] : [
         {
             icon: Trash2,
-            label: "Delete task",
+            label: "Delete",
             destructive: true,
             dialog: <DeleteTaskDialog task={task}/>
         }

@@ -8,10 +8,15 @@ import { toast } from "sonner";
 import { positionAfter } from "../utils/position";
 import duplicateTaskAction from "@/actions/tasks/duplicate-task";
 import moveTaskAction from "@/actions/tasks/move-task";
+import patchTaskAction from "@/actions/tasks/patch-task";
+import { getDateLabel, parseDate } from "../utils/date";
+import { useProjects } from "@/components/providers/projects-provider";
+import { TaskQuickPatch } from "@/components/main/tasks/task-quick-actions";
 
 
 export default function useTaskActions() {
     const {tasks, addTask, updateTask, moveTaskUp, moveTaskDown, setTaskPosition} = useTasks();
+    const {projects} = useProjects();
 
     const saveMove = async (id: string, position: string, previous: string) => {
         const {success} = await moveTaskAction(id, position);
@@ -87,10 +92,73 @@ export default function useTaskActions() {
         addTask(result.task);
     }
 
+    const save = async (task: Task, next: TaskQuickPatch, previous: TaskQuickPatch, toastId: string) => {
+        updateTask(task.id, next);
+
+        const result = await patchTaskAction({id: task.id, ...next});
+        if(!result.success) {
+            updateTask(task.id, previous);
+            toast.dismiss(toastId);
+            toast.error("Could not update the task");
+        }
+    }
+
+    const updateTaskDate = (task: Task, dueDate: string | null, disableToast = false) => {
+        const prevDate = task.dueDate;
+        if(dueDate === prevDate) return;
+
+        const toastId = `task-updated-date-${task.id}`;
+        const date = dueDate ? parseDate(dueDate) : undefined;
+
+        const message = date ? `Date updated to ${getDateLabel(date)}` : "Date updated";
+        if(!disableToast) undoToast(message, {
+            id: toastId,
+            description: task.title,
+            onUndo: () => updateTaskDate({...task, dueDate}, prevDate, true)
+        });
+
+        return save(task, {dueDate}, {dueDate: prevDate}, toastId);
+    }
+
+    const updateTaskPriority = (task: Task, priority: number, disableToast = false) => {
+        const prevPriority = task.priority;
+        if(priority === prevPriority) return;
+
+        const toastId = `task-updated-priority-${task.id}`;
+
+        if(!disableToast) undoToast("Priority updated", {
+            id: toastId,
+            description: task.title,
+            onUndo: () => updateTaskPriority({...task, priority}, prevPriority, true)
+        });
+
+        return save(task, {priority}, {priority: prevPriority}, toastId);
+    }
+
+    const updateTaskProject = (task: Task, projectId: string | null, disableToast = false) => {
+        const prevProjectId = task.projectId;
+        if(projectId === prevProjectId) return;
+
+        const toastId = `task-updated-project-${task.id}`;
+        const project = projects.find(p => p.id === projectId);
+
+        const message = project ? `Task moved to ${project.name}` : "Task moved to Inbox";
+        if(!disableToast) undoToast(message, {
+            id: toastId,
+            description: task.title,
+            onUndo: () => updateTaskProject({...task, projectId}, prevProjectId, true)
+        });
+
+        return save(task, {projectId}, {projectId: prevProjectId}, toastId);
+    }
+
     return {
         moveTaskUp: moveUp,
         moveTaskDown: moveDown,
         setTaskDone: setDone,
-        duplicateTask: duplicate
+        duplicateTask: duplicate,
+        updateTaskDate,
+        updateTaskPriority,
+        updateTaskProject
     }
 }

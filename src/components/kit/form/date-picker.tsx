@@ -5,9 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils/cn";
 import { getDateColor, getDateLabel, parseDate, shiftDate, toDateString } from "@/lib/utils/date";
 import { useState } from "react";
-import { Calendar as CalendarSelect } from "@/components/ui/calendar";
 import { Ban, Calendar as CalendarIcon, CalendarDays, ChevronDown, Sun } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
+import DatePickerContent from "./date-picker-content";
 
 interface Props {
     modal?: boolean;
@@ -15,7 +14,7 @@ interface Props {
     onValueChange: (value: string) => void;
 }
 
-const PRESETS = [
+export const DATE_PRESETS = [
     {
         label: "Today", 
         icon: CalendarIcon, 
@@ -65,36 +64,7 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto overflow-hidden p-0 flex flex-col">
-                <CalendarSelect
-                    mode="single"
-                    selected={date}
-                    captionLayout="dropdown-months"
-                    weekStartsOn={1}
-                    onSelect={handleSetDate}
-                    disabled={{before: today}}
-                />
-                <Separator/>
-                <div className="flex flex-col p-2">
-                    {PRESETS.map(({label, icon: Icon, getDate}) => {
-                        const date = getDate();
-                        const color = getDateColor(date, {variant: "text"});
-
-                        return(
-                            <Button
-                                key={label}
-                                type="button"
-                                variant="ghost"
-                                className={cn("justify-start gap-2", color)}
-                                onClick={() => handleSetDate(date)}
-                            >
-                                <Icon className={color}/>
-                                <span className={color}>
-                                    {label}
-                                </span>
-                            </Button>
-                        );
-                    })}
-                </div>
+                <DatePickerContent selected={date} onSelect={handleSetDate}/>
             </PopoverContent>
         </Popover>
     );

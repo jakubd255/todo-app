@@ -34,3 +34,12 @@ export const updateTaskSchema = z.object({
     dueDate,
     projectId: z.string().transform(emptyToNull)
 });
+
+export const patchTaskSchema = z.object({
+    id: z.string().min(10),
+    priority: z.number().int().min(1).max(4).optional(),
+    dueDate: dueDate.nullable().optional(),
+    projectId: z.string().min(1).nullable().optional()
+});
+
+export type PatchTask = z.input<typeof patchTaskSchema>;

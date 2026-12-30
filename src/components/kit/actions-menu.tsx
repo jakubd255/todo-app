@@ -3,7 +3,7 @@
 import { Ellipsis, LucideIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import DialogLauncher from "./dialog-launcher";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import Link from "next/link";
 
@@ -19,11 +19,17 @@ export type MenuAction = {
     | {dialog: React.ReactNode}
 );
 
-export type MenuEntry = MenuAction | {separator: true} | {heading: string};
+export type MenuCustom = {
+    key: string; 
+    render: (close: () => void) => React.ReactNode;
+}
+
+export type MenuEntry = MenuAction | MenuCustom | {separator: true} | {heading: string};
 
 const isSeparator = (e: MenuEntry): e is { separator: true } => "separator" in e;
 const isHeading = (e: MenuEntry): e is { heading: string } => "heading" in e;
 const isAction = (e: MenuEntry): e is MenuAction => "label" in e;
+const isCustom = (e: MenuEntry): e is MenuCustom => "render" in e;
 
 const tidy = (entries: MenuEntry[]) => {
     const out: MenuEntry[] = [];
@@ -62,13 +68,20 @@ export default function ActionsMenu({
     onOpenChange,
 }: Props) {
     const [dialog, setDialog] = useState<{node: React.ReactNode; open: boolean}>();
+    const [innerOpen, setInnerOpen] = useState(false);
+
+    const setOpen = (next: boolean) => {
+        setInnerOpen(next);
+        onOpenChange?.(next);
+    };
+    const close = () => setOpen(false);
 
     const visible = tidy(entries);
     if(!visible.some(isAction)) return null;
 
     return(
         <>
-            <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
+            <DropdownMenu open={open ?? innerOpen} onOpenChange={setOpen} modal={false}>
                 <DropdownMenuTrigger asChild>
                     {bare ? trigger : (
                         <Button variant={triggerVariant} size="icon" className={triggerClassName} aria-label={label}>
@@ -83,6 +96,11 @@ export default function ActionsMenu({
                             <DropdownMenuLabel key={i}>
                                 {entry.heading}
                             </DropdownMenuLabel>
+                        );
+                        if(isCustom(entry)) return(
+                            <Fragment key={entry.key}>
+                                {entry.render(close)}
+                            </Fragment>
                         );
 
                         const content = (

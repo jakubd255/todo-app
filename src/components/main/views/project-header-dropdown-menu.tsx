@@ -1,26 +1,26 @@
 "use client";
 
 import ActionsMenu, { MenuEntry } from "@/components/kit/actions-menu";
-import { Eye, EyeOff, FileDown, SquarePen, Trash2 } from "lucide-react";
+import { useProjects } from "@/components/providers/projects-provider";
+import { useViewOptions } from "@/components/providers/view-options-provider";
+import { CopyPlus, FileDown, SquarePen, Trash2 } from "lucide-react";
+import ExportTasksDialog from "./export-tasks-dialog";
 import ProjectFormDialog from "../projects/project-form-dialog";
 import DeleteProjectDialog from "../projects/delete-project-dialog";
-import { Project } from "@/db/schema/projects";
-import ExportTasksDialog from "./export-tasks-dialog";
+import useProjectActions from "@/lib/hooks/use-project-actions";
 
-interface Props {
-    showCompleted: boolean;
-    onShowCompletedChange: (value: boolean) => void;
-    project?: Project;
-}
+const HIDDEN_VIEWS = new Set(["completed", "today", "upcoming"]);
 
-export default function ViewOptionsDropdownMenu({showCompleted, onShowCompletedChange, project}: Props) {
+export default function ProjectHeaderDropdownMenu() {
+    const {viewKey, projectId, showCompleted} = useViewOptions();
+    const {projects} = useProjects();
+    const {duplicateProject} = useProjectActions();
+
+    if(!viewKey || HIDDEN_VIEWS.has(viewKey)) return null;
+
+    const project = projects.find(item => item.id === projectId);
+
     const entries: MenuEntry[] = [
-        {
-            label: showCompleted ? "Hide completed" : "Show completed",
-            icon: showCompleted ? EyeOff : Eye,
-            onSelect: () => onShowCompletedChange(!showCompleted)
-        },
-        {separator: true},
         {
             icon: FileDown,
             label: "Download as JSON",
@@ -35,12 +35,17 @@ export default function ViewOptionsDropdownMenu({showCompleted, onShowCompletedC
             {separator: true as const},
             {
                 icon: SquarePen,
-                label: "Edit project",
+                label: "Edit",
                 dialog: <ProjectFormDialog project={project}/>
             },
             {
+                icon: CopyPlus,
+                label: "Duplicate",
+                onSelect: () => duplicateProject(project)
+            },
+            {
                 icon: Trash2,
-                label: "Delete project",
+                label: "Delete",
                 destructive: true,
                 dialog: <DeleteProjectDialog project={project}/>
             }

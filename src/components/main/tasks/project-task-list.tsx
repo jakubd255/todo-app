@@ -6,27 +6,36 @@ import TaskList from "./task-list";
 import AddTask from "./add-task";
 import { Task } from "@/db/schema/tasks";
 import { useViewOptions } from "@/components/providers/view-options-provider";
+import { matchesFilters, sortByCompletion, sortTasks } from "@/lib/utils/view-filters";
 
 const isOpen = (task: Task) => !task.completedAt;
 const isCompleted = (task: Task) => !!task.completedAt;
 
 export default function ProjectTaskList({projectId = ""}: {projectId: string}) {
     const {tasks} = useTasks();
-    const {showCompleted} = useViewOptions();
+    const {showCompleted, sort, date, created, priorities} = useViewOptions();
 
-    const list = !projectId
+    const list = (!projectId
         ? inboxTasks(tasks, showCompleted)
-        : projectTasks(tasks, projectId, showCompleted);
+        : projectTasks(tasks, projectId, showCompleted)
+    ).filter(task => matchesFilters(task, {date, created, priorities}));
 
-    const openTasks = list.filter(isOpen);
-    const completedTasks = showCompleted ? list.filter(isCompleted) : [];
+    const openTasks = sortTasks(list.filter(isOpen), sort);
+    const completedTasks = showCompleted ? sortByCompletion(list.filter(isCompleted)) : [];
 
     return(
         <div className="flex flex-col gap-5 w-full">
-            <TaskList tasks={openTasks} movable/>
+            <TaskList
+                tasks={openTasks}
+                movable={sort === "manual"}
+            />
             <AddTask projectId={projectId}/>
             {showCompleted && completedTasks.length > 0 && (
-                <TaskList title="Completed" tasks={completedTasks} hideEmpty/>
+                <TaskList
+                    title="Completed"
+                    tasks={completedTasks}
+                    hideEmpty
+                />
             )}
         </div>
     );

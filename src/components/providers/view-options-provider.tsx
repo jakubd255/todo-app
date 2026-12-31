@@ -3,13 +3,7 @@
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
-export type ViewKey =
-    | `project:${string}`
-    | "inbox"
-    | "today"
-    | "upcoming"
-    | "completed"
-    | null;
+export type ViewKey = `project:${string}` | "inbox" | "today" | "upcoming" | "completed" | null;
 
 export type ViewInfo = {
     key: ViewKey;
@@ -31,12 +25,32 @@ export const getViewInfoFromPathname = (pathname: string): ViewInfo => {
     return {key: null, projectId: null};
 }
 
-type ViewOptionsContextValue = {
+export type SortOption = "manual" | "dueDate" | "createdAt" | "priority" | "title";
+export type DateFilter = "all" | "today" | "week" | "next7" | "month" | "next30" | "none";
+export type CreatedFilter = "all" | "today" | "last7" | "last30";
+
+export type ViewSettings = {
+    showCompleted: boolean;
+    sort: SortOption;
+    date: DateFilter;
+    created: CreatedFilter;
+    priorities: number[];
+}
+
+const DEFAULT_SETTINGS: ViewSettings = {
+    showCompleted: false,
+    sort: "manual",
+    date: "all",
+    created: "all",
+    priorities: []
+}
+
+type ViewOptionsContextValue = ViewSettings & {
     viewKey: ViewKey;
     projectId: string | null;
-    showCompleted: boolean;
-    setShowCompleted: (value: boolean) => void;
-    toggleShowCompleted: () => void;
+    activeCount: number;
+    setOption: <K extends keyof ViewSettings>(key: K, value: ViewSettings[K]) => void;
+    resetOptions: () => void;
 }
 
 const ViewOptionsContext = createContext<ViewOptionsContextValue | undefined>(undefined);
@@ -45,35 +59,37 @@ export function ViewOptionsProvider({children}: {children: React.ReactNode}) {
     const pathname = usePathname();
     const {key: viewKey, projectId} = useMemo(() => getViewInfoFromPathname(pathname), [pathname])
 
-    const [byView, setByView] = useState<Record<string, boolean>>({});
+    const [byView, setByView] = useState<Record<string, ViewSettings>>({});
 
-    const showCompleted = viewKey ? (byView[viewKey] ?? false) : false;
+    const settings = (viewKey && byView[viewKey]) || DEFAULT_SETTINGS;
 
-    const setShowCompleted = useCallback(
-        (value: boolean) => {
-            if(!viewKey) return;
-            setByView((prev) => ({...prev, [viewKey]: value}));
-        },
-        [viewKey]
-    );
-
-    const toggleShowCompleted = useCallback(() => {
+    const setOption = useCallback(<K extends keyof ViewSettings>(key: K, value: ViewSettings[K]) => {
         if(!viewKey) return;
-        setByView((prev) => ({...prev, [viewKey]: !(prev[viewKey] ?? false)}));
+        setByView(prev => ({
+            ...prev,
+            [viewKey]: {...(prev[viewKey] ?? DEFAULT_SETTINGS), [key]: value}
+        }));
     }, [viewKey]);
 
-    const contextValue = useMemo(
-        () => ({
-            viewKey,
-            projectId,
-            showCompleted,
-            setShowCompleted,
-            toggleShowCompleted
-        }),
-        [viewKey, projectId, showCompleted, setShowCompleted, toggleShowCompleted]
-    );
+    const resetOptions = useCallback(() => {
+        if(!viewKey) return;
+        setByView(prev => ({...prev, [viewKey]: DEFAULT_SETTINGS}));
+    }, [viewKey]);
 
-    return (
+    const activeCount = [
+        settings.showCompleted,
+        settings.sort !== "manual",
+        settings.date !== "all",
+        settings.created !== "all",
+        settings.priorities.length > 0
+    ].filter(Boolean).length;
+
+    const contextValue = useMemo(
+        () => ({...settings, viewKey, projectId, activeCount, setOption, resetOptions}),
+        [settings, viewKey, projectId, activeCount, setOption, resetOptions]
+    );
+    
+    return(
         <ViewOptionsContext.Provider value={contextValue}>
             {children}
         </ViewOptionsContext.Provider>

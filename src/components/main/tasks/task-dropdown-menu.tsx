@@ -8,8 +8,8 @@ import TaskFormDialog from "./task-form-dialog";
 import { cn } from "@/lib/utils/cn";
 import useTaskActions from "@/lib/hooks/use-task-actions";
 import { MoveToProject, QuickDate, QuickPriority } from "./task-quick-actions";
-
-const isOpen = (task: Task) => !task.completedAt;
+import { useViewOptions } from "@/components/providers/view-options-provider";
+import { matchesFilters } from "@/lib/utils/view-filters";
 
 export interface TaskDropdownMenuProps {
     task: Task;
@@ -18,20 +18,23 @@ export interface TaskDropdownMenuProps {
     movable?: boolean;
 }
 
-export default function TaskDropdownMenu({task, isFirst, isLast, movable}: TaskDropdownMenuProps) {
+export default function TaskDropdownMenu({task, isFirst, isLast, movable}: TaskDropdownMenuProps) {    
     const {moveTaskUp, moveTaskDown, duplicateTask, updateTaskDate, updateTaskPriority, updateTaskProject} = useTaskActions();
+
+    const {date, created, priorities} = useViewOptions();
+    const isVisible = (t: Task) => !t.completedAt && matchesFilters(t, {date, created, priorities});
     
     const entries: MenuEntry[] = !task.completedAt ? [
         {
             icon: MoveUp,
             label: "Move up",
-            onSelect: () => moveTaskUp(task, isOpen),
+            onSelect: () => moveTaskUp(task, isVisible),
             disabled: isFirst || !movable
         },
         {
             icon: MoveDown,
             label: "Move down",
-            onSelect: () => moveTaskDown(task, isOpen),
+            onSelect: () => moveTaskDown(task, isVisible),
             disabled: isLast || !movable
         },
         {separator: true},

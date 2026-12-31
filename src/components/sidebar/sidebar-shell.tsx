@@ -1,4 +1,5 @@
-import ViewOptionsMenu from "../main/views/view-options-menu";
+import DisplayDropdownMenu from "../main/views/display-dropdown-menu";
+import ProjectHeaderDropdownMenu from "../main/views/project-header-dropdown-menu";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar";
 
 interface Props {
@@ -16,7 +17,12 @@ export default function SidebarShell({sidebar, children, showViewOptions}: Props
                     {children}
                 </main>
                 <div className="fixed top-2 right-4 flex items-center gap-2 z-20 print:hidden">
-                    {showViewOptions && <ViewOptionsMenu/>}
+                    {showViewOptions && (
+                        <>
+                            <DisplayDropdownMenu/>
+                            <ProjectHeaderDropdownMenu/>
+                        </>
+                    )}
                     <SidebarTrigger
                         className="size-9 backdrop-blur-sm"
                         variant="outline"

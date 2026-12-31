@@ -19,6 +19,7 @@ export default function AppSidebarProjects() {
             </SidebarGroupLabel>
             <SidebarGroupAction
                 title="Add Project"
+                className="cursor-pointer"
                 onClick={() => setOpen(true)}
             >
                 <Plus/>

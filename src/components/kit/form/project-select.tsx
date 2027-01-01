@@ -2,11 +2,9 @@
 
 import { useProjects } from "@/components/providers/projects-provider";
 import { useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils/cn";
 import ProjectIcon from "@/components/main/projects/project-icon";
 import ProjectList from "./project-list";
 

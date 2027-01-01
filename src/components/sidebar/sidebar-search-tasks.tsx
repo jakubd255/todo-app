@@ -1,6 +1,5 @@
 "use client";
 
-import { Task } from "@/db/schema/tasks";
 import { useTasks } from "../providers/tasks-provider";
 import { useMemo } from "react";
 import { CommandGroup } from "../ui/command";
@@ -11,11 +10,10 @@ import SidebarSearchItem from "./sidebar-search-item";
 
 interface Props {
     query: string;
-    onSelectTask: (task: Task) => void;
     onNavigate: () => void;
 }
 
-export default function SidebarSearchTasks({query, onSelectTask, onNavigate}: Props) {
+export default function SidebarSearchTasks({query, onNavigate}: Props) {
     const {tasks} = useTasks();
     const results = useMemo(() => searchOpenTasks(tasks, query).items, [tasks, query]);
     const completedCount = useMemo(() => countCompletedMatches(tasks, query), [tasks, query]);
@@ -31,7 +29,8 @@ export default function SidebarSearchTasks({query, onSelectTask, onNavigate}: Pr
                     icon={<Square/>}
                     label={task.title}
                     badge={<TaskProjectBadge projectId={task.projectId} disableLink/>}
-                    onSelect={() => onSelectTask(task)}
+                    href={`/task/${task.id}`}
+                    onSelect={onNavigate}
                 />
             ))}
             {completedCount > 0 && (

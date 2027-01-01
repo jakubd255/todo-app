@@ -136,20 +136,20 @@ export default function useTaskActions() {
     }
 
     const updateTaskProject = (task: Task, projectId: string | null, disableToast = false) => {
+        const nextProjectId = projectId || null;
         const prevProjectId = task.projectId;
-        if(projectId === prevProjectId) return;
+        if(nextProjectId === prevProjectId) return;
 
         const toastId = `task-updated-project-${task.id}`;
-        const project = projects.find(p => p.id === projectId);
+        const project = projects.find(p => p.id === nextProjectId);
 
-        const message = project ? `Task moved to ${project.name}` : "Task moved to Inbox";
-        if(!disableToast) undoToast(message, {
+        if(!disableToast) undoToast(project ? `Task moved to ${project.name}` : "Task moved to Inbox", {
             id: toastId,
             description: task.title,
-            onUndo: () => updateTaskProject({...task, projectId}, prevProjectId, true)
+            onUndo: () => updateTaskProject({...task, projectId: nextProjectId}, prevProjectId, true)
         });
 
-        return save(task, {projectId}, {projectId: prevProjectId}, toastId);
+        return save(task, {projectId: nextProjectId}, {projectId: prevProjectId}, toastId);
     }
 
     return {

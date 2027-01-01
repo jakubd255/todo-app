@@ -5,6 +5,7 @@ import TaskDropdownMenu, { TaskDropdownMenuProps } from "./task-dropdown-menu";
 import TaskPriorityBadge from "./task-priority-badge";
 import TaskProjectBadge from "./task-project-badge";
 import TaskCompletedBadge from "./task-complete-badge";
+import Link from "next/link";
 
 type Props = TaskDropdownMenuProps & {
     showProject?: boolean;
@@ -19,12 +20,16 @@ export default function TaskCard(props: Props) {
             <div>
                 <TaskDoneCheckbox task={task}/>
             </div>
-            <div className="flex-1 flex flex-col gap-1">
-                <span className={cn(task.completedAt && "line-through text-muted-foreground")}>
+            <div className="flex-1 min-w-0 flex flex-col gap-1">
+                <Link
+                    href={`/task/${task.id}`}
+                    className={cn(task.completedAt && "line-through text-muted-foreground")}
+                    scroll={false}
+                >
                     {task.title}
-                </span>
+                </Link>
                 {task.description && (
-                    <p className="py-0 whitespace-pre-line text-muted-foreground text-sm">
+                    <p className="truncate text-muted-foreground text-sm">
                         {task.description}
                     </p>
                 )}

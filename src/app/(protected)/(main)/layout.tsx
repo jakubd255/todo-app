@@ -8,7 +8,7 @@ import { getVisibleTasks } from "@/db/queries/tasks";
 import { requireAuth } from "@/lib/auth/session";
 import { getActiveWorkspace } from "@/service/workspace/active";
 
-export default async function MainLayout({children}: Readonly<{children: React.ReactNode}>) {
+export default async function MainLayout({children, modal}: Readonly<{children: React.ReactNode; modal: React.ReactNode}>) {
     const {user} = await requireAuth();
     const {active} =  await getActiveWorkspace(user.id);
 
@@ -24,6 +24,7 @@ export default async function MainLayout({children}: Readonly<{children: React.R
                     <SidebarShell sidebar={<AppSidebar/>} showViewOptions>
                         <div className="w-full max-w-250 mx-auto">
                             {children}
+                            {modal}
                         </div>
                     </SidebarShell>
                 </ViewOptionsProvider>

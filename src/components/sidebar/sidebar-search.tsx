@@ -8,12 +8,10 @@ import SidebarSearchDialog, { SearchActions } from "./sidebar-search-dialog";
 import DialogLauncher from "../kit/dialog-launcher";
 import ProjectFormDialog from "../main/projects/project-form-dialog";
 import TaskFormDialog from "../main/tasks/task-form-dialog";
-import { Task } from "@/db/schema/tasks";
 
 type FormDialog =
     | {type: "create-task"}
-    | {type: "create-project"}
-    | {type: "edit-task"; task: Task};
+    | {type: "create-project"};
 
 export default function SidebarSearch() {
     const {setOpenMobile} = useSidebar();
@@ -33,8 +31,7 @@ export default function SidebarSearch() {
     const actions: SearchActions = {
         close,
         createTask: () => openForm({type: "create-task"}),
-        createProject: () => openForm({type: "create-project"}),
-        editTask: (task) => openForm({type: "edit-task", task})
+        createProject: () => openForm({type: "create-project"})
     }
 
     return(
@@ -63,9 +60,6 @@ export default function SidebarSearch() {
             >
                 {formDialog?.type === "create-task" && <TaskFormDialog/>}
                 {formDialog?.type === "create-project" && <ProjectFormDialog/>}
-                {formDialog?.type === "edit-task" && (
-                    <TaskFormDialog key={formDialog.task.id} task={formDialog.task}/>
-                )}
             </DialogLauncher>
         </>
     );

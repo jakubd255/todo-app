@@ -57,7 +57,13 @@ const ViewOptionsContext = createContext<ViewOptionsContextValue | undefined>(un
 
 export function ViewOptionsProvider({children}: {children: React.ReactNode}) {
     const pathname = usePathname();
-    const {key: viewKey, projectId} = useMemo(() => getViewInfoFromPathname(pathname), [pathname])
+    const isTask = pathname.startsWith("/task/");
+    const [lastPathname, setLastPathname] = useState(pathname);
+
+    if(!isTask && pathname !== lastPathname) setLastPathname(pathname);
+
+    const viewPathname = isTask ? lastPathname : pathname;
+    const {key: viewKey, projectId} = useMemo(() => getViewInfoFromPathname(viewPathname), [viewPathname]);
 
     const [byView, setByView] = useState<Record<string, ViewSettings>>({});
 

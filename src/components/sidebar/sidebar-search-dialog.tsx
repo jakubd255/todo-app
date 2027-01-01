@@ -6,14 +6,12 @@ import { CirclePlus, FolderPlus, Settings } from "lucide-react";
 import { useState } from "react";
 import SidebarSearchTasks from "./sidebar-search-tasks";
 import SidebarSearchProjects from "./sidebar-search-projects";
-import { Task } from "@/db/schema/tasks";
 import SidebarSearchItem from "./sidebar-search-item";
 
 export interface SearchActions {
     close: () => void;
     createTask: () => void;
     createProject: () => void;
-    editTask: (task: Task) => void;
 }
 
 export default function SidebarSearchDialog({actions}: {actions: SearchActions}) {
@@ -63,7 +61,6 @@ export default function SidebarSearchDialog({actions}: {actions: SearchActions})
                 </CommandGroup>
                 <SidebarSearchTasks
                     query={query}
-                    onSelectTask={actions.editTask}
                     onNavigate={actions.close}
                 />
                 <SidebarSearchProjects

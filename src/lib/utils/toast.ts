@@ -1,15 +1,26 @@
 import { toast } from "sonner";
 
-interface UndoToastOptions {
+interface ToastOptions {
     id?: string;
     description?: string;
+}
+
+interface UndoToastOptions extends ToastOptions {
     onUndo: () => void;
 }
 
-export const undoToast = (message: string, {id, description, onUndo}: UndoToastOptions) => {
+export const infoToast = (message: string, options: ToastOptions = {}) => {
     toast(message, {
-        id,
-        description,
+        ...options,
+        position: "bottom-left",
+        closeButton: true,
+        action: undefined
+    });
+}
+
+export const undoToast = (message: string, {onUndo, ...options}: UndoToastOptions) => {
+    toast(message, {
+        ...options,
         position: "bottom-left",
         closeButton: true,
         action: {label: "Undo", onClick: onUndo}

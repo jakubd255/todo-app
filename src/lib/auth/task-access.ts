@@ -1,54 +1,56 @@
 import "server-only";
-import { getTaskAccess } from "@/db/queries/tasks";
+import { getTaskAccess, getTaskAccessMany } from "@/db/queries/tasks";
 import { canOnResource, hasWorkspacePermission, TaskResourcePermission } from "./workspace-permissions";
 import { getProjectAccess } from "@/db/queries/projects";
 
+type Access = NonNullable<Awaited<ReturnType<typeof getTaskAccess>>>;
+
+const isAllowed = ({task, role}: Access, userId: string, permission: TaskResourcePermission) => {
+    // Inbox: only author, no roles
+    if(!task.projectId) return task.createdBy === userId;
+
+    return !!role && canOnResource(role, permission, task, userId);
+}
+
+const canCreateIn = async (userId: string, projectId: string | null) => {
+    if(!projectId) return true; // Inbox
+
+    const target = await getProjectAccess(userId, projectId);
+    return !!target && hasWorkspacePermission(target.role, "task:create");
+}
+
 export const getTaskPermission = async (
-    userId: string,
-    taskId: string,
+    userId: string, 
+    taskId: string, 
     permission: TaskResourcePermission
 ) => {
     const access = await getTaskAccess(userId, taskId);
-    if(!access) return null;
+    return access && isAllowed(access, userId, permission) ? access.task : null;
+}
 
-    const {task, role} = access;
+export const getTaskPermissions = async (
+    userId: string,
+    ids: string[],
+    permission: TaskResourcePermission
+) => {
+    const rows = await getTaskAccessMany(userId, ids);
+    if(rows.length !== new Set(ids).size) return null;
+    if(!rows.every(row => isAllowed(row, userId, permission))) return null;
 
-    //Inbox: only author, no roles
-    if(!task.projectId) return task.createdBy === userId ? task : null;
-
-    //Task in project, and the user is not a member of the workspace
-    if(!role) return null;
-
-    return canOnResource(role, permission, task, userId) ? task : null;
+    return rows.map(row => row.task);
 }
 
 export const canMoveTask = async (userId: string, taskId: string, targetProjectId: string | null) => {
     const source = await getTaskAccess(userId, taskId);
+    if(!source || source.task.projectId === targetProjectId) return false;
 
-    if(!source) return false;
+    return isAllowed(source, userId, "task:move") && canCreateIn(userId, targetProjectId);
+}
 
-    const {task, role: sourceRole} = source;
+export const canMoveTasks = async (userId: string, ids: string[], targetProjectIds: (string | null)[]) => {
+    if(!ids.length) return true;
+    if(!await getTaskPermissions(userId, ids, "task:move")) return false;
 
-    // Moving to the same project
-    if(task.projectId === targetProjectId) return false;
-
-    // Source: Inbox
-    if(!task.projectId) {
-        if(task.createdBy !== userId) return false;
-    }
-    // Source: Workspace
-    else {
-        if(!sourceRole) return false;
-        if(!canOnResource(sourceRole, "task:move", task, userId)) return false;
-    }
-
-    // Target: Inbox
-    if(!targetProjectId) return true;
-
-    // Target: Workspace
-    const target = await getProjectAccess(userId, targetProjectId);
-
-    if(!target) return false;
-
-    return hasWorkspacePermission(target.role, "task:create");
+    const results = await Promise.all([...new Set(targetProjectIds)].map(id => canCreateIn(userId, id)));
+    return results.every(Boolean);
 }

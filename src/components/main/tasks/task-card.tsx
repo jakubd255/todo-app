@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils/cn";
 import TaskDateBadge from "./task-date-badge";
 import TaskDoneCheckbox from "./task-done-checkbox";
@@ -6,6 +8,7 @@ import TaskPriorityBadge from "./task-priority-badge";
 import TaskProjectBadge from "./task-project-badge";
 import TaskCompletedBadge from "./task-complete-badge";
 import Link from "next/link";
+import { useSelection } from "@/components/providers/selection-provider";
 
 type Props = TaskDropdownMenuProps & {
     showProject?: boolean;
@@ -14,9 +17,22 @@ type Props = TaskDropdownMenuProps & {
 
 export default function TaskCard(props: Props) {
     const {task, showProject, hideDate} = props;
+    const {selected, toggle} = useSelection();
 
     return(
-        <div className="group/task p-2 border rounded-lg flex gap-2 justify-between">
+        <div
+            data-task-id={task.id}
+            onClickCapture={e => {
+                if(!(e.metaKey || e.ctrlKey) || !e.currentTarget.contains(e.target as Node)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                toggle(task.id);
+            }}
+            className={cn(
+                "group/task p-2 border rounded-lg flex gap-2 justify-between",
+                selected.has(task.id) && "border-primary bg-accent"
+            )}
+        >
             <div>
                 <TaskDoneCheckbox task={task}/>
             </div>

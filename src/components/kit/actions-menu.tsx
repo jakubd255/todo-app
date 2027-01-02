@@ -52,6 +52,7 @@ interface Props {
     bare?: boolean;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    disabled?: boolean;
 }
 
 const TRIGGER_ICON = <Ellipsis className="w-4 h-4"/>;
@@ -66,6 +67,7 @@ export default function ActionsMenu({
     bare,
     open,
     onOpenChange,
+    disabled
 }: Props) {
     const [dialog, setDialog] = useState<{node: React.ReactNode; open: boolean}>();
     const [innerOpen, setInnerOpen] = useState(false);
@@ -84,7 +86,7 @@ export default function ActionsMenu({
             <DropdownMenu open={open ?? innerOpen} onOpenChange={setOpen} modal={false}>
                 <DropdownMenuTrigger asChild>
                     {bare ? trigger : (
-                        <Button variant={triggerVariant} size="icon" className={triggerClassName} aria-label={label}>
+                        <Button variant={triggerVariant} size="icon" className={triggerClassName} aria-label={label} disabled={disabled}>
                             {trigger}
                         </Button>
                     )}

@@ -3,9 +3,9 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils/cn";
-import { getDateColor, getDateLabel, parseDate, shiftDate, toDateString } from "@/lib/utils/date";
+import { getDateColor, getDateLabel, parseDate, toDateString } from "@/lib/utils/date";
 import { useState } from "react";
-import { Ban, Calendar as CalendarIcon, CalendarDays, ChevronDown, Sun } from "lucide-react";
+import { Calendar as CalendarIcon, ChevronDown } from "lucide-react";
 import DatePickerContent from "./date-picker-content";
 
 interface Props {
@@ -13,29 +13,6 @@ interface Props {
     value: string;
     onValueChange: (value: string) => void;
 }
-
-export const DATE_PRESETS = [
-    {
-        label: "Today", 
-        icon: CalendarIcon, 
-        getDate: () => new Date()
-    },
-    {
-        label: "Tomorrow",
-        icon: Sun,
-        getDate: () => shiftDate(1)
-    },
-    {
-        label: "Next week",
-        icon: CalendarDays,
-        getDate: () => shiftDate(7)
-    },
-    {
-        label: "No date",
-        icon: Ban,
-        getDate: () => undefined
-    }
-];
 
 export default function DatePicker({modal, value, onValueChange}: Props) {
     const [open, setOpen] = useState(false);
@@ -45,8 +22,6 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
         onValueChange(nextDate ? toDateString(nextDate) : "");
         setOpen(false);
     }
-
-    const today = new Date();
 
     return(
         <Popover open={open} onOpenChange={setOpen} modal={modal}>

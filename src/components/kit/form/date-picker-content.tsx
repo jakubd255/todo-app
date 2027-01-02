@@ -8,10 +8,26 @@ import { getDateColor, shiftDate } from "@/lib/utils/date";
 import { Ban, Calendar as CalendarIcon, CalendarDays, Sun } from "lucide-react";
 
 export const DATE_PRESETS = [
-    {label: "Today", icon: CalendarIcon, getDate: () => new Date()},
-    {label: "Tomorrow", icon: Sun, getDate: () => shiftDate(1)},
-    {label: "Next week", icon: CalendarDays, getDate: () => shiftDate(7)},
-    {label: "No date", icon: Ban, getDate: () => undefined},
+    {
+        label: "Today",
+        icon: CalendarIcon,
+        getDate: () => new Date()
+    },
+    {
+        label: "Tomorrow",
+        icon: Sun,
+        getDate: () => shiftDate(1)
+    },
+    {
+        label: "Next week",
+        icon: CalendarDays,
+        getDate: () => shiftDate(7)
+    },
+    {
+        label: "No date",
+        icon: Ban,
+        getDate: () => undefined
+    }
 ];
 
 interface Props {

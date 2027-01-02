@@ -2,163 +2,162 @@
 
 import { useTasks } from "@/components/providers/tasks-provider";
 import { Task } from "@/db/schema/tasks";
-import { undoToast } from "../utils/toast";
-import completeTaskAction from "@/actions/tasks/complete-task";
+import { infoToast, undoToast } from "../utils/toast";
 import { toast } from "sonner";
-import { positionAfter } from "../utils/position";
-import duplicateTaskAction from "@/actions/tasks/duplicate-task";
 import moveTaskAction from "@/actions/tasks/move-task";
-import patchTaskAction from "@/actions/tasks/patch-task";
 import { getDateLabel, parseDate } from "../utils/date";
 import { useProjects } from "@/components/providers/projects-provider";
 import { TaskQuickPatch } from "@/components/main/tasks/task-quick-actions";
+import { trackMove } from "../utils/optimistic";
+import { countTasks, hasChanges, previousValues } from "../utils/task-patch";
+import {
+    persistCopies, persistCopy, persistDeleteMany,
+    persistDone, persistDoneMany, persistPatch,
+    persistPatches, reportBulk, reportUpdate
+} from "../utils/task-requests";
 
+const BULK_TOAST_ID = "bulk-update";
 
 export default function useTaskActions() {
-    const {tasks, addTask, updateTask, moveTaskUp, moveTaskDown, setTaskPosition} = useTasks();
+    const store = useTasks();
     const {projects} = useProjects();
 
-    const saveMove = async (id: string, position: string, previous: string) => {
-        const {success} = await moveTaskAction(id, position);
-        if(!success) setTaskPosition(id, previous, position);
+    const moveTaskUp = (task: Task, isVisible?: (task: Task) => boolean) => {
+        const {id, title, position: from} = task;
+        const to = store.moveTaskUp(id, isVisible);
+        if(to) {
+            const move = {id: id, from: from, to, action: moveTaskAction, setPosition: store.setTaskPosition};
+            trackMove("Task moved", title, move);
+        }
     }
 
-    const moveUp = (task: Task, isVisible?: (task: Task) => boolean) => {
-        const {id, title, position} = task;
-        const newPosition = moveTaskUp(id, isVisible);
-        if(!newPosition) return;
+    const moveTaskDown = (task: Task, isVisible?: (task: Task) => boolean) => {
+        const {id, title, position: from} = task;
+        const to = store.moveTaskDown(id, isVisible);
+        if(to) {
+            const move = {id: id, from: from, to, action: moveTaskAction, setPosition: store.setTaskPosition};
+            trackMove("Task moved", title, move);
+        }
+    }
 
-        saveMove(id, newPosition, position);
+    const update = async (task: Task, patch: TaskQuickPatch, message: string) => {
+        if(!hasChanges(task, patch)) return;
 
-        undoToast("Task moved", {
-            id: `task-moved-${task.id}`,
-            description: title,
-            onUndo: () => {
-                if(setTaskPosition(id, position, newPosition)) saveMove(id, position, newPosition);
+        const previous = previousValues(task, patch);
+        const toastId = `task-updated-${Object.keys(patch).join("-")}-${task.id}`;
+
+        undoToast(message, {
+            id: toastId,
+            description: task.title,
+            onUndo: async () => {
+                const undo = await persistPatch(store, task.id, previous, patch);
+                reportUpdate(undo, toastId);
             }
         });
+
+        const update = await persistPatch(store, task.id, patch, previous);
+        reportUpdate(update, toastId);
     }
 
-    const moveDown = (task: Task, isVisible?: (task: Task) => boolean) => {
-        const {id, title, position} = task;
-        const newPosition = moveTaskDown(id, isVisible);
-        if(!newPosition) return;
-
-        saveMove(id, newPosition, position);
-
-        undoToast("Task moved", {
-            id: `task-moved-${task.id}`,
-            description: title,
-            onUndo: () => {
-                if(setTaskPosition(id, position, newPosition)) saveMove(id, position, newPosition);
-            }
-        });
+    const updateTaskDate = (task: Task, dueDate: string | null) => {
+        const date = dueDate ? parseDate(dueDate) : undefined;
+        const message = date ? `Date updated to ${getDateLabel(date)}` : "Date updated";
+        return update(task, {dueDate}, message);
     }
 
-    const setDone = async (task: Task, done: boolean) => {
-        const completedAt = done ? new Date() : null;
-        updateTask(task.id, {completedAt});
+    const updateTaskPriority = (task: Task, priority: number) =>
+        update(task, {priority}, "Priority updated");
 
+    const updateTaskProject = (task: Task, projectId: string | null) => {
+        const project = projects.find(p => p.id === projectId);
+        const message = `Task moved to ${project?.name ?? "Inbox"}`;
+        return update(task, {projectId: projectId || null}, message);
+    }
+
+    const setTaskDone = async (task: Task, done: boolean) => {
         if(done) {
             undoToast("Task completed", {
                 id: `task-completed-${task.id}`,
                 description: task.title,
-                onUndo: () => setDone({...task, completedAt}, false)
+                onUndo: () => setTaskDone({...task, completedAt: new Date()}, false)
             });
         }
 
-        const result = await completeTaskAction(task.id, done);
-        if(!result.success) {
-            updateTask(task.id, {completedAt: task.completedAt});
-            toast.error("Could not update the task");
-        }
+        const update = await persistDone(store, task, done);
+        if(!update) toast.error("Could not update the task");
     }
 
-    const duplicate = async (task: Task) => {
-        const siblings = tasks.filter(t => t.projectId === task.projectId);
-        const position = positionAfter(siblings, task.id);
-
-        if(!position) {
+    const duplicateTask = async (task: Task) => {
+        const copy = await persistCopy(store, task);
+        if(!copy) {
             toast.error("Could not duplicate the task");
             return;
         }
+        infoToast("Task duplicated", {description: task.title});
+    }
 
-        const result = await duplicateTaskAction(task.id, position);
-        if(!result.success) {
-            toast.error("Could not duplicate the task");
+    const updateTasks = async (list: Task[], patch: TaskQuickPatch, message: string) => {
+        const changes = list
+            .filter(task => hasChanges(task, patch))
+            .map(task => ({id: task.id, next: patch, previous: previousValues(task, patch)}));
+        if(!changes.length) return;
+
+        const reversed = changes.map(({id, next, previous}) => ({id, next: previous, previous: next}));
+
+        undoToast(message, {
+            id: BULK_TOAST_ID,
+            description: `${countTasks(changes.length)} updated`,
+            onUndo: async () => {
+                const undo = await persistPatches(store, reversed);
+                reportBulk(undo, "Could not undo the changes")
+            }
+        });
+
+        const update = await persistPatches(store, changes);
+        reportBulk(update, "Could not update the tasks");
+    }
+
+    const setTasksDone = async (list: Task[], done: boolean, withUndo = true) => {
+        const targets = list.filter(task => !!task.completedAt !== done);
+        if(!targets.length) return;
+
+        if(withUndo) {
+            undoToast(done ? "Tasks completed" : "Tasks reopened", {
+                id: BULK_TOAST_ID,
+                description: `${countTasks(targets.length)} updated`,
+                onUndo: () => setTasksDone(targets.map(task => ({...task, completedAt: done ? new Date() : null})), !done, false)
+            });
+        }
+
+        const update = await persistDoneMany(store, targets, done);
+        reportBulk(update, "Could not update the tasks");
+    }
+
+    const duplicateTasks = async (list: Task[]) => {
+        const duplicate = await persistCopies(store, list);
+        if(!duplicate) {
+            toast.error("Could not duplicate the tasks");
             return;
         }
-
-        addTask(result.task);
+        infoToast("Tasks duplicated", {description: `${countTasks(list.length)} duplicated`});
     }
 
-    const save = async (task: Task, next: TaskQuickPatch, previous: TaskQuickPatch, toastId: string) => {
-        updateTask(task.id, next);
-
-        const result = await patchTaskAction({id: task.id, ...next});
-        if(!result.success) {
-            updateTask(task.id, previous);
-            toast.dismiss(toastId);
-            toast.error("Could not update the task");
-        }
-    }
-
-    const updateTaskDate = (task: Task, dueDate: string | null, disableToast = false) => {
-        const prevDate = task.dueDate;
-        if(dueDate === prevDate) return;
-
-        const toastId = `task-updated-date-${task.id}`;
-        const date = dueDate ? parseDate(dueDate) : undefined;
-
-        const message = date ? `Date updated to ${getDateLabel(date)}` : "Date updated";
-        if(!disableToast) undoToast(message, {
-            id: toastId,
-            description: task.title,
-            onUndo: () => updateTaskDate({...task, dueDate}, prevDate, true)
-        });
-
-        return save(task, {dueDate}, {dueDate: prevDate}, toastId);
-    }
-
-    const updateTaskPriority = (task: Task, priority: number, disableToast = false) => {
-        const prevPriority = task.priority;
-        if(priority === prevPriority) return;
-
-        const toastId = `task-updated-priority-${task.id}`;
-
-        if(!disableToast) undoToast("Priority updated", {
-            id: toastId,
-            description: task.title,
-            onUndo: () => updateTaskPriority({...task, priority}, prevPriority, true)
-        });
-
-        return save(task, {priority}, {priority: prevPriority}, toastId);
-    }
-
-    const updateTaskProject = (task: Task, projectId: string | null, disableToast = false) => {
-        const nextProjectId = projectId || null;
-        const prevProjectId = task.projectId;
-        if(nextProjectId === prevProjectId) return;
-
-        const toastId = `task-updated-project-${task.id}`;
-        const project = projects.find(p => p.id === nextProjectId);
-
-        if(!disableToast) undoToast(project ? `Task moved to ${project.name}` : "Task moved to Inbox", {
-            id: toastId,
-            description: task.title,
-            onUndo: () => updateTaskProject({...task, projectId: nextProjectId}, prevProjectId, true)
-        });
-
-        return save(task, {projectId: nextProjectId}, {projectId: prevProjectId}, toastId);
+    const deleteTasks = async (list: Task[]) => {
+        const remove = await persistDeleteMany(store, list);
+        reportBulk(remove, "Could not delete the tasks");
     }
 
     return {
-        moveTaskUp: moveUp,
-        moveTaskDown: moveDown,
-        setTaskDone: setDone,
-        duplicateTask: duplicate,
+        moveTaskUp,
+        moveTaskDown,
+        setTaskDone,
+        duplicateTask,
         updateTaskDate,
         updateTaskPriority,
-        updateTaskProject
+        updateTaskProject,
+        updateTasks,
+        setTasksDone,
+        duplicateTasks,
+        deleteTasks
     }
 }

@@ -1,4 +1,6 @@
+import BulkTaskActionsBar from "@/components/main/tasks/bulk-task-actions-bar";
 import { ProjectsProvider } from "@/components/providers/projects-provider";
+import { SelectionProvider } from "@/components/providers/selection-provider";
 import { TasksProvider } from "@/components/providers/tasks-provider";
 import { ViewOptionsProvider } from "@/components/providers/view-options-provider";
 import AppSidebar from "@/components/sidebar/app-sidebar";
@@ -21,12 +23,15 @@ export default async function MainLayout({children, modal}: Readonly<{children: 
         <ProjectsProvider value={{projects}}>
             <TasksProvider value={{tasks}}>
                 <ViewOptionsProvider>
-                    <SidebarShell sidebar={<AppSidebar/>} showViewOptions>
-                        <div className="w-full max-w-250 mx-auto">
-                            {children}
-                            {modal}
-                        </div>
-                    </SidebarShell>
+                    <SelectionProvider>
+                        <SidebarShell sidebar={<AppSidebar/>} showViewOptions>
+                            <div className="w-full max-w-250 mx-auto">
+                                {children}
+                                {modal}
+                            </div>
+                        </SidebarShell>
+                        <BulkTaskActionsBar/>
+                    </SelectionProvider>
                 </ViewOptionsProvider>
             </TasksProvider>
         </ProjectsProvider>

@@ -4,8 +4,7 @@ import {
     DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal,
     DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger
 } from "@/components/ui/dropdown-menu";
-import { DATE_PRESETS } from "@/components/kit/form/date-picker";
-import DatePickerContent from "@/components/kit/form/date-picker-content";
+import DatePickerContent, { DATE_PRESETS } from "@/components/kit/form/date-picker-content";
 import { Task } from "@/db/schema/tasks";
 import { TASK_PRIORITIES } from "@/lib/config/priorities";
 import { cn } from "@/lib/utils/cn";
@@ -86,7 +85,7 @@ export const QuickDate = ({task, onUpdate, close}: Props) => {
     );
 }
 
-export const QuickPriority = ({task, onUpdate}: Omit<Props, "close">) => {
+export const QuickPriority = ({onUpdate}: Omit<Props, "close">) => {
     return(
         <>
             <DropdownMenuLabel>

@@ -33,7 +33,9 @@ export const duplicateProjectAggregate = async (project: Project, userId: string
         const copy = await duplicateProject(project, userId, position, tx);
         const source = await getOpenTasksByProjectId(project.id, tx);
 
-        const copiedTasks = source.length ? await duplicateTasks(source, userId, copy.id, tx) : [];
+        const copiedTasks = source.length
+            ? await duplicateTasks(source.map(task => ({...task, projectId: copy.id})), userId, tx)
+            : [];
 
         return {project: copy, tasks: copiedTasks};
     });

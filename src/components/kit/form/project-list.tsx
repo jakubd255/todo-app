@@ -7,11 +7,12 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from "@/lib/utils/cn";
 
 interface Props {
-    value: string; // "" = Inbox
+    value?: string; // "" = Inbox
     onSelect: (projectId: string) => void;
+    showSelection?: boolean;
 }
 
-export default function ProjectList({value, onSelect}: Props) {
+export default function ProjectList({value, onSelect, showSelection = true}: Props) {
     const {projects} = useProjects();
 
     return(
@@ -46,7 +47,9 @@ export default function ProjectList({value, onSelect}: Props) {
                             <span className="truncate">
                                 {project.name}
                             </span>
-                            <Check className={cn("ml-auto", value === project.id ? "opacity-100" : "opacity-0")}/>
+                            {showSelection && value !== undefined && (
+                                <Check className={cn("ml-auto", value === project.id ? "opacity-100" : "opacity-0")}/>
+                            )}
                         </CommandItem>
                     ))}
                 </CommandGroup>

@@ -12,9 +12,10 @@ interface Props {
     modal?: boolean;
     value: string;
     onValueChange: (value: string) => void;
+    disabled?: boolean;
 }
 
-export default function DatePicker({modal, value, onValueChange}: Props) {
+export default function DatePicker({modal, value, onValueChange, disabled}: Props) {
     const [open, setOpen] = useState(false);
     const date = parseDate(value);
 
@@ -29,13 +30,14 @@ export default function DatePicker({modal, value, onValueChange}: Props) {
                 <Button
                     variant="outline"
                     id="date"
-                    className="justify-between font-normal"
+                    className="justify-between font-normal disabled:pointer-events-auto disabled:cursor-not-allowed"
+                    disabled={disabled}
                 >
                     <span className={cn("flex gap-2 items-center", getDateColor(date, {variant: "text"}))}>
                         <CalendarIcon/> 
                         {date ? getDateLabel(date) : "Select date"}
                     </span>
-                    <ChevronDown/>
+                    <ChevronDown className="size-4 opacity-50"/>
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto overflow-hidden p-0 flex flex-col">

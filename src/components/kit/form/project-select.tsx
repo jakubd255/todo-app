@@ -12,9 +12,10 @@ interface Props {
     modal?: boolean;
     value: string;
     onValueChange: (value: string) => void;
+    disabled?: boolean;
 }
 
-export default function ProjectSelect({modal, value, onValueChange}: Props) {
+export default function ProjectSelect({modal, value, onValueChange, disabled}: Props) {
     const {projects} = useProjects();
     const [open, setOpen] = useState(false);
 
@@ -27,7 +28,8 @@ export default function ProjectSelect({modal, value, onValueChange}: Props) {
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className="justify-between gap-2 w-50 shrink-0"
+                    className="justify-between gap-2 w-50 shrink-0 disabled:pointer-events-auto disabled:cursor-not-allowed"
+                    disabled={disabled}
                 >
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                         <ProjectIcon

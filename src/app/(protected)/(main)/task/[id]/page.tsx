@@ -7,5 +7,9 @@ interface Props {
 export default async function TaskPage({params}: Props) {
     const {id} = await params;
 
-    return(<TaskDetails id={id}/>);
+    return(
+        <div className="flex flex-col w-full max-w-200 h-[80dvh] mx-auto my-6 overflow-hidden rounded-xl border">
+            <TaskDetails id={id}/>
+        </div>
+    );
 }

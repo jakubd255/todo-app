@@ -9,12 +9,16 @@ A Todoist-style task organizer built with NextJS. Organize tasks in an Inbox, sm
 - Projects with colors and descriptions, created in the active workspace
 - Tasks with title, description, priority (1-4) and due date
 - Move a task to another project
+- Quick change of a task's date, priority and project
 - Duplicate tasks and projects
 - Mark tasks as done, with an Undo toast
 - Show or hide completed tasks in project and Inbox lists, shown separately from open tasks
-- Reordering of projects and tasks (move up / move down)
+- Reordering of projects and tasks (move up / move down, tasks in manual sort only)
+- Sorting tasks manually or by due date, priority, creation date or name
+- Select multiple tasks and change their date, priority or delete them in bulk
+- Task page opened in a dialog with its own URL
 - Task badges for priority, due date and project
-- Relative due dates (Today, Tomorrow) with color coding
+- Relative due dates (Yesterday, Today, Tomorrow) with color coding
 - Export a task list to JSON
 - Search with a command dialog
 - Optimistic updates with rollback on error
